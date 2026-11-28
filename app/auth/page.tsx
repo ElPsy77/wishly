@@ -19,7 +19,23 @@ export default function AuthPage() {
     if (candidate && candidate.startsWith("/") && !candidate.startsWith("//")) setNextPath(candidate);
   }, []);
 
-  async function resendConfirmation() {\n    setLoading(true);\n    setMessage("");\n    try {\n      const supabase = createClient();\n      const redirectTo = "https://wishly-elpsy77s-projects.vercel.app/auth/callback?next=" + encodeURIComponent(nextPath);\n      const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: redirectTo } });\n      if (error) throw error;\n      setMessage("Confirmation email requested. Check your inbox and spam folder.");\n    } catch (error) {\n      setMessage(error instanceof Error ? error.message : "Could not resend confirmation email.");\n    } finally {\n      setLoading(false);\n    }\n  }\n\n  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function resendConfirmation() {
+    setLoading(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const redirectTo = "https://wishly-elpsy77s-projects.vercel.app/auth/callback?next=" + encodeURIComponent(nextPath);
+      const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: redirectTo } });
+      if (error) throw error;
+      setMessage("Confirmation email requested. Check your inbox and spam folder.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not resend confirmation email.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
@@ -59,7 +75,8 @@ export default function AuthPage() {
         <form onSubmit={handleSubmit} className="authForm">
           <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
           <label>Password<input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={6} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label>
-          {message && <div className="authMessage" role="status">{message}</div>}\n          {mode === "signup" && email.trim() && message && <button type="button" className="authSwitch" onClick={resendConfirmation} disabled={loading}>{loading ? "Sending..." : "Resend confirmation email"}</button>}
+          {message && <div className="authMessage" role="status">{message}</div>}
+          {mode === "signup" && email.trim() && message && <button type="button" className="authSwitch" onClick={resendConfirmation} disabled={loading}>{loading ? "Sending..." : "Resend confirmation email"}</button>}
           <button className="authSubmit" disabled={loading}>{loading ? "Please wait..." : mode === "signup" ? "Create account" : "Sign in"}<ArrowRight size={16}/></button>
         </form>
         <p className="authSwitch">{mode === "signup" ? "Already have an account?" : "New to Wishly?"} <button onClick={()=>{setMode(mode==="signup"?"login":"signup");setMessage("");}}>{mode === "signup" ? "Sign in" : "Create account"}</button></p>
