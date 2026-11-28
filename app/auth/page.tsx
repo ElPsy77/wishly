@@ -28,7 +28,7 @@ export default function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.push("/dashboard");
+        router.push(nextPath);
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Something went wrong.");
