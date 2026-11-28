@@ -12,7 +12,12 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  const router = useRouter();\n  const [nextPath, setNextPath] = useState("/dashboard");\n  useEffect(() => {\n    const candidate = new URLSearchParams(window.location.search).get("next");\n    if (candidate && candidate.startsWith("/") && !candidate.startsWith("//")) setNextPath(candidate);\n  }, []);
+  const router = useRouter();
+  const [nextPath, setNextPath] = useState("/dashboard");
+  useEffect(() => {
+    const candidate = new URLSearchParams(window.location.search).get("next");
+    if (candidate && candidate.startsWith("/") && !candidate.startsWith("//")) setNextPath(candidate);
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
