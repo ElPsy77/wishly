@@ -35,6 +35,7 @@ alter table public.gift_reservations enable row level security;
 create policy "Public can read wishlists" on public.wishlists for select using (true);
 create policy "Owners can create wishlist" on public.wishlists for insert to authenticated with check (owner_id = auth.uid());
 create policy "Owners can update wishlist" on public.wishlists for update to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy "Owners can delete wishlist" on public.wishlists for delete to authenticated using (owner_id = auth.uid());
 
 create policy "Public can read gifts" on public.gifts for select using (true);
 create policy "Owners can add gifts" on public.gifts for insert to authenticated with check (
@@ -49,7 +50,7 @@ create policy "Owners can delete gifts" on public.gifts for delete to authentica
   exists (select 1 from public.wishlists w where w.id = wishlist_id and w.owner_id = auth.uid())
 );
 
--- No SELECT policies on gift_reservations: reservation identity remains private.
+-- Reservations are private. No direct table access is granted.
 create or replace function public.reserve_gift(p_gift_id uuid)
 returns void language plpgsql security definer set search_path = public as $$
 declare v_owner uuid;
@@ -77,7 +78,10 @@ language sql security definer set search_path = public stable as $$
   where auth.uid() is distinct from w.owner_id;
 $$;
 
-revoke all on public.gift_reservations from anon, authenticated;
+revoke all on public.gift_reservations from public, anon, authenticated;
+revoke execute on function public.reserve_gift(uuid) from public, anon;
+revoke execute on function public.release_gift(uuid) from public, anon;
+revoke execute on function public.gift_reservation_status() from public;
 grant execute on function public.reserve_gift(uuid) to authenticated;
 grant execute on function public.release_gift(uuid) to authenticated;
 grant execute on function public.gift_reservation_status() to anon, authenticated;
