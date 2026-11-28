@@ -1,19 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ArrowLeft, Copy, LogOut, Plus } from "lucide-react";
+import { ArrowLeft, Copy, LogOut, Plus, Pencil, Trash2, X, ExternalLink, Gift } from "lucide-react";
 
 type Wishlist = { id: string; title: string; description: string };
+type GiftItem = { id: string; wishlist_id: string; title: string; description: string; image_url: string; price: number | null; currency: string; shop_url: string; category: string };
+type GiftForm = { title: string; description: string; image_url: string; price: string; shop_url: string; category: string };
+const blank: GiftForm = { title: "", description: "", image_url: "", price: "", shop_url: "", category: "Other" };
+const categories = ["Other", "Beauty", "Jewelry", "Fashion", "Home", "Tech", "Books", "Travel", "Flowers", "Experiences"];
 
 export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
   const [wishlist, setWishlist] = useState<Wishlist | null>(null);
+  const [items, setItems] = useState<GiftItem[]>([]);
   const [error, setError] = useState("");
+  const [modal, setModal] = useState(false);
+  const [editing, setEditing] = useState<GiftItem | null>(null);
+  const [form, setForm] = useState<GiftForm>(blank);
+  const [saving, setSaving] = useState(false);
   const router = useRouter();
+
+  const loadItems = useCallback(async (wishlistId: string) => {
+    const supabase = createClient();
+    const { data, error: loadError } = await supabase.from("gifts").select("*").eq("wishlist_id", wishlistId).order("created_at", { ascending: false });
+    if (loadError) throw loadError;
+    setItems((data ?? []) as GiftItem[]);
+  }, []);
 
   useEffect(() => {
     async function load() {
@@ -23,51 +39,101 @@ export default function DashboardPage() {
         if (userError) throw userError;
         if (!user) { router.replace("/auth"); return; }
         setEmail(user.email ?? "");
-        const { data: existing, error: readError } = await supabase
-          .from("wishlists").select("id,title,description").eq("owner_id", user.id).maybeSingle();
+        const { data: existing, error: readError } = await supabase.from("wishlists").select("id,title,description").eq("owner_id", user.id).maybeSingle();
         if (readError) throw readError;
-        if (existing) setWishlist(existing);
-        else {
-          const { data: created, error: createError } = await supabase
-            .from("wishlists").insert({ owner_id: user.id, title: "My wishlist", description: "" })
-            .select("id,title,description").single();
+        let list = existing as Wishlist | null;
+        if (!list) {
+          const { data: created, error: createError } = await supabase.from("wishlists").insert({ owner_id: user.id, title: "My wishlist", description: "" }).select("id,title,description").single();
           if (createError) throw createError;
-          setWishlist(created);
+          list = created as Wishlist;
         }
+        setWishlist(list);
+        await loadItems(list.id);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Unable to load your wishlist.");
       } finally { setLoading(false); }
     }
     load();
-  }, [router]);
+  }, [router, loadItems]);
 
   async function signOut() {
     const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/");
   }
-
   async function copyLink() {
     if (!wishlist) return;
     const url = window.location.origin + "/w/" + wishlist.id;
-    try { await navigator.clipboard.writeText(url); setError("Wishlist link copied."); }
-    catch { setError("Copy this link: " + url); }
+    try { await navigator.clipboard.writeText(url); setError("Wishlist link copied!"); }
+    catch { setError("Copy this link manually: " + url); }
+  }
+  function openNew() { setEditing(null); setForm(blank); setModal(true); }
+  function openEdit(item: GiftItem) {
+    setEditing(item);
+    setForm({ title: item.title, description: item.description || "", image_url: item.image_url || "", price: item.price == null ? "" : String(item.price), shop_url: item.shop_url || "", category: item.category || "Other" });
+    setModal(true);
+  }
+  async function saveGift(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!wishlist) return;
+    setSaving(true); setError("");
+    try {
+      const supabase = createClient();
+      const payload = { wishlist_id: wishlist.id, title: form.title.trim(), description: form.description.trim(), image_url: form.image_url.trim(), price: form.price ? Number(form.price) : null, currency: "KZT", shop_url: form.shop_url.trim(), category: form.category };
+      if (editing) {
+        const { error: updateError } = await supabase.from("gifts").update(payload).eq("id", editing.id);
+        if (updateError) throw updateError;
+      } else {
+        const { error: insertError } = await supabase.from("gifts").insert(payload);
+        if (insertError) throw insertError;
+      }
+      await loadItems(wishlist.id); setModal(false); setForm(blank); setEditing(null);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save this wish."); }
+    finally { setSaving(false); }
+  }
+  async function deleteGift(item: GiftItem) {
+    if (!confirm("Delete this wish?")) return;
+    try {
+      const supabase = createClient();
+      const { error: deleteError } = await supabase.from("gifts").delete().eq("id", item.id);
+      if (deleteError) throw deleteError;
+      setItems(current => current.filter(g => g.id !== item.id));
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not delete wish."); }
   }
 
   return (
     <main className="dashboardShell">
       <nav className="dashboardNav"><Link href="/" className="authBack"><ArrowLeft size={16}/> Wishly</Link><button className="dashboardSignout" onClick={signOut}><LogOut size={15}/> Sign out</button></nav>
-      <section className="dashboardMain">
+      <section className="dashboardMain dashboardWide">
         <p className="authEyebrow">YOUR PERSONAL SPACE</p>
         <h1>Little things,<br/><em>big happiness.</em></h1>
         <p className="dashboardWelcome">Signed in as {email}</p>
-        {loading ? <div className="dashboardLoading">Loading your wishlist…</div> : error ? <div className="authMessage">{error}</div> : wishlist && <div className="wishlistPanel">
-          <div className="wishlistLabel">YOUR WISHLIST</div><h2>{wishlist.title}</h2><p>{wishlist.description || "Your list is ready for all the things you love."}</p>
-          <div className="dashboardActions"><button onClick={copyLink}><Copy size={15}/> Copy share link</button><button className="dashboardAdd" disabled><Plus size={15}/> Add a wish <span>Coming next</span></button></div>
-          <small>Reservation status will never be visible to you as the wishlist owner.</small>
-        </div>}
-        <div className="dashboardNote">Your wishlist is yours to curate. Friends can reserve gifts privately, so surprises stay surprises.</div>
+        {loading ? <div className="dashboardLoading">Loading your wishlist…</div> : <div className="wishlistPanel">
+          <div className="wishlistLabel">YOUR WISHLIST</div><h2>{wishlist?.title || "My wishlist"}</h2><p>{wishlist?.description || "A place to collect the things you love."}</p>
+          <div className="dashboardActions"><button onClick={copyLink}><Copy size={15}/> Copy share link</button><button className="dashboardAdd" onClick={openNew}><Plus size={15}/> Add a wish</button></div>
+          <small>Reservation status is intentionally hidden from you, the wishlist owner.</div>
+        }
+        {error && <div className="authMessage dashboardError">{error}</div>}
+        {!loading && <div className="ownerGiftHeader"><div><span className="wishlistLabel">YOUR COLLECTION</span><h2>Wishes <span>({items.length})</span></h2></div><button className="ownerAddButton" onClick={openNew}><Plus size={16}/> Add wish</button></div>}
+        {!loading && items.length === 0 && <div className="emptyGifts"><Gift size={24}/><p>Your list is empty for now.</p><span>Add the first thing you’d love to receive.</span></div>}
+        <div className="ownerGiftGrid">{items.map(item=><article className="ownerGiftCard" key={item.id}>
+          <div className="ownerGiftPhoto">{item.image_url ? <img src={item.image_url} alt={item.title}/> : <div className="giftPlaceholder"><Gift size={28}/></div>}<span className="ownerCategory">{item.category}</span></div>
+          <div className="ownerGiftBody"><h3>{item.title}</h3>{item.description && <p>{item.description}</p>}{item.price != null && <div className="ownerPrice">{Number(item.price).toLocaleString("ru-RU")} ₸</div>}
+          <div className="ownerGiftButtons"><button onClick={()=>openEdit(item)} aria-label="Edit gift"><Pencil size={14}/> Edit</button><button onClick={()=>deleteGift(item)} aria-label="Delete gift"><Trash2 size={14}/> Delete</button>{item.shop_url && <a href={item.shop_url} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Shop</a>}</div></div>
+        </article>)}</div>
+        <div className="dashboardNote">Friends can reserve gifts privately. You will never see whether something is reserved.</div>
       </section>
+      {modal && <div className="giftModalBackdrop" onClick={()=>setModal(false)}><section className="giftModal" onClick={e=>e.stopPropagation()}><button className="giftModalClose" onClick={()=>setModal(false)} aria-label="Close"><X size={18}/></button><span className="wishlistLabel">{editing ? "EDIT YOUR WISH" : "ADD SOMETHING LOVELY"}</span><h2>{editing ? "Update your wish" : "Add a new wish"}</h2>
+        <form className="giftForm" onSubmit={saveGift}>
+          <label>Title *<input required maxLength={100} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="What would you love?"/></label>
+          <label>Description<textarea rows={3} maxLength={1000} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Details, color, size, or a little note"/></label>
+          <label>Image URL<input type="url" value={form.image_url} onChange={e=>setForm({...form,image_url:e.target.value})} placeholder="https://..."/></label>
+          <label>Price (₸)<input type="number" min="0" step="1" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="Optional"/></label>
+          <label>Shop link<input type="url" value={form.shop_url} onChange={e=>setForm({...form,shop_url:e.target.value})} placeholder="https://store.com/item"/></label>
+          <label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+          <button className="authSubmit" disabled={saving}>{saving ? "Saving..." : editing ? "Save changes" : "Add to wishlist"}<Plus size={15}/></button>
+        </form>
+      </section></div>}
     </main>
   );
 }
