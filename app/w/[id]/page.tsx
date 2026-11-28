@@ -8,7 +8,8 @@ import { ArrowLeft, ExternalLink, Gift, Heart, Lock, Check } from "lucide-react"
 
 type Wishlist = { id: string; owner_id: string; title: string; description: string };
 type GiftItem = { id: string; wishlist_id: string; title: string; description: string; image_url: string; price: number | null; currency: string; shop_url: string; category: string };
-type Status = { gift_id: string; is_reserved: boolean };
+type Status = { gift_id: string; is_reserved: boolean; is_reserved_by_me: boolean };
+type ReservationStatus = { isReserved: boolean; isReservedByMe: boolean };
 
 export default function PublicWishlistPage() {
   const params = useParams<{ id: string }>();
@@ -16,7 +17,7 @@ export default function PublicWishlistPage() {
   const router = useRouter();
   const [list, setList] = useState<Wishlist | null>(null);
   const [items, setItems] = useState<GiftItem[]>([]);
-  const [statuses, setStatuses] = useState<Record<string, boolean>>({});
+  const [statuses, setStatuses] = useState<Record<string, ReservationStatus>>({});
   const [userId, setUserId] = useState<string | null>(null);
   const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -43,8 +44,10 @@ export default function PublicWishlistPage() {
       if (!owner) {
         const { data: statusRows, error: statusError } = await supabase.rpc("gift_reservation_status", { p_wishlist_id: id });
         if (statusError) throw statusError;
-        const map: Record<string, boolean> = {};
-        ((statusRows ?? []) as Status[]).forEach(row => { map[row.gift_id] = row.is_reserved; });
+        const map: Record<string, ReservationStatus> = {};
+        ((statusRows ?? []) as Status[]).forEach(row => {
+          map[row.gift_id] = { isReserved: row.is_reserved, isReservedByMe: row.is_reserved_by_me };
+        });
         setStatuses(map);
       } else setStatuses({});
     } catch (e) {
@@ -60,11 +63,11 @@ export default function PublicWishlistPage() {
     setBusy(item.id); setMessage("");
     try {
       const supabase = createClient();
-      const reserved = !!statuses[item.id];
-      const { error } = await supabase.rpc(reserved ? "release_gift" : "reserve_gift", { p_gift_id: item.id });
+      const reservedByMe = !!statuses[item.id]?.isReservedByMe;
+      const { error } = await supabase.rpc(reservedByMe ? "release_gift" : "reserve_gift", { p_gift_id: item.id });
       if (error) throw error;
       await load();
-      setMessage(reserved ? "If this was your reservation, it has been released." : "Gift reserved — thank you!");
+      setMessage(reservedByMe ? "Reservation released." : "Gift reserved — thank you!");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Reservation could not be changed. It may already be reserved.");
     } finally { setBusy(null); }
@@ -77,9 +80,9 @@ export default function PublicWishlistPage() {
       {message && <div className="publicMessage" role="status">{message}</div>}
       <section className="publicWishSection"><div className="publicWishTitle"><div><span className="wishlistLabel">THE WISHES</span><h2>Little wishes <span>({items.length})</span></h2></div></div>
         {items.length===0 ? <div className="publicEmpty"><Gift size={24}/><p>There are no wishes here yet.</p></div> : <div className="publicGiftGrid">{items.map(item=><article className="publicGiftCard" key={item.id}>
-          <div className="publicGiftPhoto">{item.image_url ? <img src={item.image_url} alt={item.title}/> : <div className="giftPlaceholder"><Gift size={28}/></div>}<span className="ownerCategory">{item.category}</span>{!isOwner && statuses[item.id] && <span className="reservedBadge"><Check size={13}/> Reserved</span>}</div>
+          <div className="publicGiftPhoto">{item.image_url ? <img src={item.image_url} alt={item.title}/> : <div className="giftPlaceholder"><Gift size={28}/></div>}<span className="ownerCategory">{item.category}</span>{!isOwner && statuses[item.id]?.isReserved && <span className="reservedBadge"><Check size={13}/> {statuses[item.id].isReservedByMe ? "Reserved by you" : "Reserved"}</span>}</div>
           <div className="publicGiftBody"><h3>{item.title}</h3>{item.description && <p>{item.description}</p>}{item.price != null && <div className="ownerPrice">{Number(item.price).toLocaleString("ru-RU")} {item.currency==="KZT"?"₸":item.currency}</div>}
-          {!isOwner && <div className="publicGiftActions">{item.shop_url && <a href={item.shop_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View in shop</a>}<button disabled={busy===item.id} className={statuses[item.id]?"isReserved":""} onClick={()=>toggleReservation(item)}>{busy===item.id?"Please wait…":statuses[item.id]?"Release reservation":"Reserve this gift"}</button></div>}
+          {!isOwner && <div className="publicGiftActions">{item.shop_url && <a href={item.shop_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View in shop</a>}<button disabled={busy===item.id || (!!statuses[item.id]?.isReserved && !statuses[item.id]?.isReservedByMe)} className={statuses[item.id]?.isReserved?"isReserved":""} onClick={()=>toggleReservation(item)}>{busy===item.id?"Please wait…":statuses[item.id]?.isReserved?(statuses[item.id]?.isReservedByMe?"Release reservation":"Already reserved"):"Reserve this gift"}</button></div>}
           </div>
         </article>)}</div>}
       </section>
