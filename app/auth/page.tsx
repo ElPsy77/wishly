@@ -1,8 +1,8 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ArrowLeft, ArrowRight, Heart } from "lucide-react";
 
@@ -12,7 +12,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  const router = useRouter();\n  const searchParams = useSearchParams();\n  const nextPath = searchParams.get("next") || "/dashboard";
+  const router = useRouter();\n  const [nextPath, setNextPath] = useState("/dashboard");\n  useEffect(() => {\n    const candidate = new URLSearchParams(window.location.search).get("next");\n    if (candidate && candidate.startsWith("/") && !candidate.startsWith("//")) setNextPath(candidate);\n  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
