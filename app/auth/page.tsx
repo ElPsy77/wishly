@@ -1,0 +1,60 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { ArrowLeft, ArrowRight, Heart } from "lucide-react";
+
+export default function AuthPage() {
+  const [mode, setMode] = useState<"login" | "signup">("signup");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const router = useRouter();
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setLoading(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) throw error;
+        if (data.session) router.push("/dashboard");
+        else setMessage("Check your email to confirm your account, then sign in.");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        router.push("/dashboard");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="authShell">
+      <Link href="/" className="authBack"><ArrowLeft size={16}/> Back to Wishly</Link>
+      <section className="authCard">
+        <div className="authBrand">wishly<span>✳</span></div>
+        <div className="authHeart"><Heart size={20}/></div>
+        <p className="authEyebrow">{mode === "signup" ? "YOUR LITTLE CORNER OF WISHES" : "WELCOME BACK"}</p>
+        <h1>{mode === "signup" ? "Create your wishlist." : "Good to see you."}</h1>
+        <p className="authIntro">{mode === "signup" ? "Save the things you love. Share your list when it feels right." : "Sign in to keep your lovely things in one place."}</p>
+        <form onSubmit={handleSubmit} className="authForm">
+          <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
+          <label>Password<input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={6} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label>
+          {message && <div className="authMessage" role="status">{message}</div>}
+          <button className="authSubmit" disabled={loading}>{loading ? "Please wait..." : mode === "signup" ? "Create account" : "Sign in"}<ArrowRight size={16}/></button>
+        </form>
+        <p className="authSwitch">{mode === "signup" ? "Already have an account?" : "New to Wishly?"} <button onClick={()=>{setMode(mode==="signup"?"login":"signup");setMessage("");}}>{mode === "signup" ? "Sign in" : "Create account"}</button></p>
+        <div className="authFoot">A wishlist, not a promise ✦</div>
+      </section>
+    </main>
+  );
+}
