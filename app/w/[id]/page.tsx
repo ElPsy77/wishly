@@ -64,7 +64,7 @@ export default function PublicWishlistPage() {
       const { error } = await supabase.rpc(reserved ? "release_gift" : "reserve_gift", { p_gift_id: item.id });
       if (error) throw error;
       await load();
-      setMessage(reserved ? "Reservation released." : "Gift reserved — thank you!");
+      setMessage(reserved ? "If this was your reservation, it has been released." : "Gift reserved — thank you!");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Reservation could not be changed. It may already be reserved.");
     } finally { setBusy(null); }
@@ -79,7 +79,7 @@ export default function PublicWishlistPage() {
         {items.length===0 ? <div className="publicEmpty"><Gift size={24}/><p>There are no wishes here yet.</p></div> : <div className="publicGiftGrid">{items.map(item=><article className="publicGiftCard" key={item.id}>
           <div className="publicGiftPhoto">{item.image_url ? <img src={item.image_url} alt={item.title}/> : <div className="giftPlaceholder"><Gift size={28}/></div>}<span className="ownerCategory">{item.category}</span>{!isOwner && statuses[item.id] && <span className="reservedBadge"><Check size={13}/> Reserved</span>}</div>
           <div className="publicGiftBody"><h3>{item.title}</h3>{item.description && <p>{item.description}</p>}{item.price != null && <div className="ownerPrice">{Number(item.price).toLocaleString("ru-RU")} {item.currency==="KZT"?"₸":item.currency}</div>}
-          {!isOwner && <div className="publicGiftActions">{item.shop_url && <a href={item.shop_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View in shop</a>}<button disabled={busy===item.id || !!statuses[item.id]} className={statuses[item.id]?"isReserved":""} onClick={()=>toggleReservation(item)}>{busy===item.id?"Please wait…":statuses[item.id]?"Reserved":"Reserve this gift"}</button></div>}
+          {!isOwner && <div className="publicGiftActions">{item.shop_url && <a href={item.shop_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View in shop</a>}<button disabled={busy===item.id} className={statuses[item.id]?"isReserved":""} onClick={()=>toggleReservation(item)}>{busy===item.id?"Please wait…":statuses[item.id]?"Release reservation":"Reserve this gift"}</button></div>}
           </div>
         </article>)}</div>}
       </section>
