@@ -111,7 +111,7 @@ export default function DashboardPage() {
         {loading ? <div className="dashboardLoading">Loading your wishlist…</div> : <div className="wishlistPanel">
           <div className="wishlistLabel">YOUR WISHLIST</div><h2>{wishlist?.title || "My wishlist"}</h2><p>{wishlist?.description || "A place to collect the things you love."}</p>
           <div className="dashboardActions"><button onClick={copyLink}><Copy size={15}/> Copy share link</button><button className="dashboardAdd" onClick={openNew}><Plus size={15}/> Add a wish</button></div>
-          <small>Reservation status is intentionally hidden from you, the wishlist owner.</div>
+          <small>Reservation status is intentionally hidden from you, the wishlist owner.</small></div>
         }
         {error && <div className="authMessage dashboardError">{error}</div>}
         {!loading && <div className="ownerGiftHeader"><div><span className="wishlistLabel">YOUR COLLECTION</span><h2>Wishes <span>({items.length})</span></h2></div><button className="ownerAddButton" onClick={openNew}><Plus size={16}/> Add wish</button></div>}
