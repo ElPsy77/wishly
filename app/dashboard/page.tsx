@@ -22,6 +22,9 @@ export default function DashboardPage() {
   const [editing, setEditing] = useState<GiftItem | null>(null);
   const [form, setForm] = useState<GiftForm>(blank);
   const [saving, setSaving] = useState(false);
+  const [wishlistEditModal, setWishlistEditModal] = useState(false);
+  const [wishlistDraft, setWishlistDraft] = useState({ title: "", description: "" });
+  const [wishlistSaving, setWishlistSaving] = useState(false);
   const router = useRouter();
 
   const loadItems = useCallback(async (wishlistId: string) => {
@@ -73,6 +76,26 @@ export default function DashboardPage() {
     setForm({ title: item.title, description: item.description || "", image_url: item.image_url || "", price: item.price == null ? "" : String(item.price), shop_url: item.shop_url || "", category: item.category || "Other" });
     setModal(true);
   }
+  function openWishlistEditor() {
+    if (!wishlist) return;
+    setWishlistDraft({ title: wishlist.title, description: wishlist.description || "" });
+    setWishlistEditModal(true);
+  }
+  async function saveWishlist(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!wishlist) return;
+    const title = wishlistDraft.title.trim();
+    if (!title) { setError("Wishlist title cannot be empty."); return; }
+    setWishlistSaving(true); setError("");
+    try {
+      const supabase = createClient();
+      const { data, error: updateError } = await supabase.from("wishlists").update({ title, description: wishlistDraft.description.trim() }).eq("id", wishlist.id).select("id,title,description").single();
+      if (updateError) throw updateError;
+      setWishlist(data as Wishlist);
+      setWishlistEditModal(false);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not update your wishlist."); }
+    finally { setWishlistSaving(false); }
+  }
   async function saveGift(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!wishlist) return;
@@ -110,7 +133,7 @@ export default function DashboardPage() {
         <p className="dashboardWelcome">Signed in as {email}</p>
         {loading ? <div className="dashboardLoading">Loading your wishlist…</div> : <div className="wishlistPanel">
           <div className="wishlistLabel">YOUR WISHLIST</div><h2>{wishlist?.title || "My wishlist"}</h2><p>{wishlist?.description || "A place to collect the things you love."}</p>
-          <div className="dashboardActions"><button onClick={copyLink}><Copy size={15}/> Copy share link</button><button className="dashboardAdd" onClick={openNew}><Plus size={15}/> Add a wish</button></div>
+          <div className="dashboardActions"><button onClick={copyLink}><Copy size={15}/> Copy share link</button><button onClick={openWishlistEditor}><Pencil size={15}/> Edit wishlist</button><button className="dashboardAdd" onClick={openNew}><Plus size={15}/> Add a wish</button></div>
           <small>Reservation status is intentionally hidden from you, the wishlist owner.</small></div>
         }
         {error && <div className="authMessage dashboardError">{error}</div>}
@@ -123,6 +146,7 @@ export default function DashboardPage() {
         </article>)}</div>
         <div className="dashboardNote">Friends can reserve gifts privately. You will never see whether something is reserved.</div>
       </section>
+      {wishlistEditModal && <div className="giftModalBackdrop" onClick={()=>setWishlistEditModal(false)}><section className="giftModal" onClick={e=>e.stopPropagation()}><button className="giftModalClose" onClick={()=>setWishlistEditModal(false)} aria-label="Close"><X size={18}/></button><span className="wishlistLabel">EDIT YOUR WISHLIST</span><h2>Make it yours</h2><form className="giftForm" onSubmit={saveWishlist}><label>Title *<input required maxLength={100} value={wishlistDraft.title} onChange={e=>setWishlistDraft({...wishlistDraft,title:e.target.value})} placeholder="My wishlist"/></label><label>Description<textarea rows={4} maxLength={1000} value={wishlistDraft.description} onChange={e=>setWishlistDraft({...wishlistDraft,description:e.target.value})} placeholder="Tell friends a little about your wishes"/></label><button className="authSubmit" disabled={wishlistSaving}>{wishlistSaving?"Saving...":"Save wishlist"}<Pencil size={15}/></button></form></section></div>}
       {modal && <div className="giftModalBackdrop" onClick={()=>setModal(false)}><section className="giftModal" onClick={e=>e.stopPropagation()}><button className="giftModalClose" onClick={()=>setModal(false)} aria-label="Close"><X size={18}/></button><span className="wishlistLabel">{editing ? "EDIT YOUR WISH" : "ADD SOMETHING LOVELY"}</span><h2>{editing ? "Update your wish" : "Add a new wish"}</h2>
         <form className="giftForm" onSubmit={saveGift}>
           <label>Title *<input required maxLength={100} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="What would you love?"/></label>
