@@ -328,3 +328,13 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Social authentication */
+.authSocialButtons { display: flex; flex-direction: column; gap: 10px; margin: 18px 0 0; }
+.authSocialButton { min-height: 48px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 11px; padding: 12px 15px; border: 1px solid #dedfd9; border-radius: 999px; background: #fff; color: #303630; font-size: 13px; font-weight: 700; cursor: pointer; }
+.authSocialButton:hover:not(:disabled) { background: #f6f7f4; }
+.authSocialButton:disabled { opacity: .6; cursor: wait; }
+.authGoogleMark { font: 700 18px Arial, sans-serif; color: #4285f4; }
+.authAppleMark { font-size: 18px; line-height: 1; color: #171717; }
+.authDivider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: #a0a59e; font-size: 11px; }
+.authDivider::before, .authDivider::after { content: ""; height: 1px; flex: 1; background: #e4e6df; }
