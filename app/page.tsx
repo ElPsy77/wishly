@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";\nimport { createClient } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { Search, Heart, Plus, SlidersHorizontal, Sparkles, ArrowUpRight } from "lucide-react";
 const gifts = [
 {title:"Everyday gold hoops",category:"JEWELRY",price:"₸ 28,000",image:"https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=85",note:"A tiny sparkle for every day"},
