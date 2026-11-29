@@ -86,7 +86,12 @@ export default function AuthPage() {
         <p className="authEyebrow">{mode === "signup" ? "YOUR LITTLE CORNER OF WISHES" : "WELCOME BACK"}</p>
         <h1>{mode === "signup" ? "Create your wishlist." : "Good to see you."}</h1>
         <p className="authIntro">{mode === "signup" ? "Save the things you love. Share your list when it feels right." : "Sign in to keep your lovely things in one place."}</p>
-        <div className="authSocialButtons">\n          <button type="button" className="authSocialButton" disabled={loading} onClick={() => signInWithProvider("google")}>Continue with Google</button>\n          <button type="button" className="authSocialButton" disabled={loading} onClick={() => signInWithProvider("apple")}>Continue with Apple</button>\n        </div>\n        <div className="authDivider"><span>or with email</span></div>\n        <form onSubmit={handleSubmit} className="authForm">
+        <div className="authSocialButtons">
+          <button type="button" className="authSocialButton" disabled={loading} onClick={() => signInWithProvider("google")}>Continue with Google</button>
+          <button type="button" className="authSocialButton" disabled={loading} onClick={() => signInWithProvider("apple")}>Continue with Apple</button>
+        </div>
+        <div className="authDivider"><span>or with email</span></div>
+        <form onSubmit={handleSubmit} className="authForm">
           <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
           <label>Password<input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={6} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label>
           {message && <div className="authMessage" role="status">{message}</div>}
