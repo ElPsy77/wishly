@@ -16,6 +16,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
+    let subscription: { unsubscribe: () => void } | null = null;
     try {
       const supabase = createClient();
       supabase.auth.getUser().then(({ data }) => {
@@ -24,10 +25,11 @@ export default function Home() {
       const authListener = supabase.auth.onAuthStateChange((_event, session) => {
         if (active) setSignedIn(!!session?.user);
       });
+      subscription = authListener.data.subscription;
     } catch {
       // Без настроенного Supabase показываем страницу для новых пользователей.
     }
-    return () => { active = false; authListener.data.subscription.unsubscribe(); };
+    return () => { active = false; subscription?.unsubscribe(); };
   }, []);
 
   const ctaHref = signedIn ? "/dashboard" : "/auth";
