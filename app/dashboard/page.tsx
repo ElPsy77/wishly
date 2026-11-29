@@ -1,16 +1,41 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ArrowLeft, Copy, LogOut, Plus, Pencil, Trash2, X, ExternalLink, Gift } from "lucide-react";
+import { safeHttpUrl } from "@/lib/validation";
+import { ArrowLeft, Copy, LogOut, Plus, Pencil, Trash2, X, ExternalLink, Eye, Gift } from "lucide-react";
 
 type Wishlist = { id: string; title: string; description: string };
 type GiftItem = { id: string; wishlist_id: string; title: string; description: string; image_url: string; price: number | null; currency: string; shop_url: string; category: string };
 type GiftForm = { title: string; description: string; image_url: string; price: string; shop_url: string; category: string };
 const blank: GiftForm = { title: "", description: "", image_url: "", price: "", shop_url: "", category: "Other" };
 const categories = ["Other", "Beauty", "Jewelry", "Fashion", "Home", "Tech", "Books", "Travel", "Flowers", "Experiences"];
+const IMAGE_BUCKET = "gift-images";
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+};
+
+function getStoredImagePath(imageUrl: string) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!supabaseUrl || !imageUrl) return null;
+
+  try {
+    const image = new URL(imageUrl);
+    if (image.origin !== new URL(supabaseUrl).origin) return null;
+    const prefix = `/storage/v1/object/public/${IMAGE_BUCKET}/`;
+    if (!image.pathname.startsWith(prefix)) return null;
+    return image.pathname.slice(prefix.length).split("/").map(decodeURIComponent).join("/");
+  } catch {
+    return null;
+  }
+}
 
 export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
@@ -21,6 +46,8 @@ export default function DashboardPage() {
   const [modal, setModal] = useState(false);
   const [editing, setEditing] = useState<GiftItem | null>(null);
   const [form, setForm] = useState<GiftForm>(blank);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [wishlistEditModal, setWishlistEditModal] = useState(false);
   const [wishlistDraft, setWishlistDraft] = useState({ title: "", description: "" });
@@ -70,11 +97,35 @@ export default function DashboardPage() {
     try { await navigator.clipboard.writeText(url); setError("Wishlist link copied!"); }
     catch { setError("Copy this link manually: " + url); }
   }
-  function openNew() { setEditing(null); setForm(blank); setModal(true); }
+  function clearSelectedImage() {
+    setImageFile(null);
+    if (imageInputRef.current) imageInputRef.current.value = "";
+  }
+  function openNew() { setEditing(null); setForm(blank); setError(""); clearSelectedImage(); setModal(true); }
   function openEdit(item: GiftItem) {
     setEditing(item);
+    setError("");
+    clearSelectedImage();
     setForm({ title: item.title, description: item.description || "", image_url: item.image_url || "", price: item.price == null ? "" : String(item.price), shop_url: item.shop_url || "", category: item.category || "Other" });
     setModal(true);
+  }
+  function selectImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+    if (!IMAGE_EXTENSIONS[file.type]) {
+      setImageFile(null);
+      setError("Choose a JPEG, PNG, WebP, GIF, or AVIF image.");
+      event.currentTarget.value = "";
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setImageFile(null);
+      setError("Image must be 10 MB or smaller.");
+      event.currentTarget.value = "";
+      return;
+    }
+    setError("");
+    setImageFile(file);
   }
   function openWishlistEditor() {
     if (!wishlist) return;
@@ -99,10 +150,38 @@ export default function DashboardPage() {
   async function saveGift(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!wishlist) return;
+    let imageUrl = "";
+    if (!imageFile && form.image_url.trim()) {
+      const validatedImageUrl = safeHttpUrl(form.image_url);
+      if (validatedImageUrl === null) { setError("Image link must start with http:// or https://"); return; }
+      imageUrl = validatedImageUrl;
+    }
+    const shopUrl = form.shop_url.trim() ? safeHttpUrl(form.shop_url) : "";
+    if (shopUrl === null) { setError("Shop link must start with http:// or https://"); return; }
     setSaving(true); setError("");
+    const supabase = createClient();
+    let uploadedPath: string | null = null;
+    let giftSaved = false;
     try {
-      const supabase = createClient();
-      const payload = { wishlist_id: wishlist.id, title: form.title.trim(), description: form.description.trim(), image_url: form.image_url.trim(), price: form.price ? Number(form.price) : null, currency: "KZT", shop_url: form.shop_url.trim(), category: form.category };
+      let savedImageUrl = imageUrl;
+      if (imageFile) {
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        if (!user) throw new Error("Sign in again before uploading an image.");
+
+        const extension = IMAGE_EXTENSIONS[imageFile.type];
+        uploadedPath = `${user.id}/${crypto.randomUUID()}.${extension}`;
+        const { error: uploadError } = await supabase.storage.from(IMAGE_BUCKET).upload(uploadedPath, imageFile, {
+          cacheControl: "3600",
+          contentType: imageFile.type,
+          upsert: false,
+        });
+        if (uploadError) throw uploadError;
+        savedImageUrl = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(uploadedPath).data.publicUrl;
+      }
+
+      const payload = { wishlist_id: wishlist.id, title: form.title.trim(), description: form.description.trim(), image_url: savedImageUrl, price: form.price ? Number(form.price) : null, currency: "KZT", shop_url: shopUrl, category: form.category };
+      const previousImagePath = editing ? getStoredImagePath(editing.image_url) : null;
       if (editing) {
         const { error: updateError } = await supabase.from("gifts").update(payload).eq("id", editing.id);
         if (updateError) throw updateError;
@@ -110,8 +189,19 @@ export default function DashboardPage() {
         const { error: insertError } = await supabase.from("gifts").insert(payload);
         if (insertError) throw insertError;
       }
-      await loadItems(wishlist.id); setModal(false); setForm(blank); setEditing(null);
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save this wish."); }
+      giftSaved = true;
+      const nextImagePath = uploadedPath ?? getStoredImagePath(savedImageUrl);
+      if (previousImagePath && previousImagePath !== nextImagePath) {
+        const { error: removeError } = await supabase.storage.from(IMAGE_BUCKET).remove([previousImagePath]);
+        if (removeError) setError("Wish saved, but the previous image could not be removed.");
+      }
+      await loadItems(wishlist.id);
+      setModal(false); setForm(blank); setEditing(null); setImageFile(null);
+      if (imageInputRef.current) imageInputRef.current.value = "";
+    } catch (e) {
+      if (uploadedPath && !giftSaved) await supabase.storage.from(IMAGE_BUCKET).remove([uploadedPath]);
+      setError(e instanceof Error ? e.message : "Could not save this wish.");
+    }
     finally { setSaving(false); }
   }
   async function deleteGift(item: GiftItem) {
@@ -121,6 +211,11 @@ export default function DashboardPage() {
       const { error: deleteError } = await supabase.from("gifts").delete().eq("id", item.id);
       if (deleteError) throw deleteError;
       setItems(current => current.filter(g => g.id !== item.id));
+      const imagePath = getStoredImagePath(item.image_url);
+      if (imagePath) {
+        const { error: removeError } = await supabase.storage.from(IMAGE_BUCKET).remove([imagePath]);
+        if (removeError) setError("Wish deleted, but its uploaded image could not be removed.");
+      }
     } catch (e) { setError(e instanceof Error ? e.message : "Could not delete wish."); }
   }
 
@@ -133,25 +228,29 @@ export default function DashboardPage() {
         <p className="dashboardWelcome">Signed in as {email}</p>
         {loading ? <div className="dashboardLoading">Loading your wishlist…</div> : <div className="wishlistPanel">
           <div className="wishlistLabel">YOUR WISHLIST</div><h2>{wishlist?.title || "My wishlist"}</h2><p>{wishlist?.description || "A place to collect the things you love."}</p>
-          <div className="dashboardActions"><button onClick={copyLink}><Copy size={15}/> Copy share link</button><button onClick={openWishlistEditor}><Pencil size={15}/> Edit wishlist</button><button className="dashboardAdd" onClick={openNew}><Plus size={15}/> Add a wish</button></div>
+          <div className="dashboardActions"><button onClick={copyLink}><Copy size={15}/> Copy share link</button><Link href={"/w/" + wishlist?.id} target="_blank" className="dashboardLink"><Eye size={15}/> Preview as a guest</Link><button onClick={openWishlistEditor}><Pencil size={15}/> Edit wishlist</button><button className="dashboardAdd" onClick={openNew}><Plus size={15}/> Add a wish</button></div>
           <small>Reservation status is intentionally hidden from you, the wishlist owner.</small></div>
         }
         {error && <div className="authMessage dashboardError">{error}</div>}
         {!loading && <div className="ownerGiftHeader"><div><span className="wishlistLabel">YOUR COLLECTION</span><h2>Wishes <span>({items.length})</span></h2></div><button className="ownerAddButton" onClick={openNew}><Plus size={16}/> Add wish</button></div>}
         {!loading && items.length === 0 && <div className="emptyGifts"><Gift size={24}/><p>Your list is empty for now.</p><span>Add the first thing you’d love to receive.</span></div>}
         <div className="ownerGiftGrid">{items.map(item=><article className="ownerGiftCard" key={item.id}>
-          <div className="ownerGiftPhoto">{item.image_url ? <img src={item.image_url} alt={item.title}/> : <div className="giftPlaceholder"><Gift size={28}/></div>}<span className="ownerCategory">{item.category}</span></div>
+          <div className="ownerGiftPhoto">{safeHttpUrl(item.image_url) ? <img src={safeHttpUrl(item.image_url)!} alt={item.title}/> : <div className="giftPlaceholder"><Gift size={28}/></div>}<span className="ownerCategory">{item.category}</span></div>
           <div className="ownerGiftBody"><h3>{item.title}</h3>{item.description && <p>{item.description}</p>}{item.price != null && <div className="ownerPrice">{Number(item.price).toLocaleString("ru-RU")} ₸</div>}
-          <div className="ownerGiftButtons"><button onClick={()=>openEdit(item)} aria-label="Edit gift"><Pencil size={14}/> Edit</button><button onClick={()=>deleteGift(item)} aria-label="Delete gift"><Trash2 size={14}/> Delete</button>{item.shop_url && <a href={item.shop_url} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Shop</a>}</div></div>
+          <div className="ownerGiftButtons"><button onClick={()=>openEdit(item)} aria-label="Edit gift"><Pencil size={14}/> Edit</button><button onClick={()=>deleteGift(item)} aria-label="Delete gift"><Trash2 size={14}/> Delete</button>{safeHttpUrl(item.shop_url) && <a href={safeHttpUrl(item.shop_url)!} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Shop</a>}</div></div>
         </article>)}</div>
         <div className="dashboardNote">Friends can reserve gifts privately. You will never see whether something is reserved.</div>
       </section>
       {wishlistEditModal && <div className="giftModalBackdrop" onClick={()=>setWishlistEditModal(false)}><section className="giftModal" onClick={e=>e.stopPropagation()}><button className="giftModalClose" onClick={()=>setWishlistEditModal(false)} aria-label="Close"><X size={18}/></button><span className="wishlistLabel">EDIT YOUR WISHLIST</span><h2>Make it yours</h2><form className="giftForm" onSubmit={saveWishlist}><label>Title *<input required maxLength={100} value={wishlistDraft.title} onChange={e=>setWishlistDraft({...wishlistDraft,title:e.target.value})} placeholder="My wishlist"/></label><label>Description<textarea rows={4} maxLength={1000} value={wishlistDraft.description} onChange={e=>setWishlistDraft({...wishlistDraft,description:e.target.value})} placeholder="Tell friends a little about your wishes"/></label><button className="authSubmit" disabled={wishlistSaving}>{wishlistSaving?"Saving...":"Save wishlist"}<Pencil size={15}/></button></form></section></div>}
       {modal && <div className="giftModalBackdrop" onClick={()=>setModal(false)}><section className="giftModal" onClick={e=>e.stopPropagation()}><button className="giftModalClose" onClick={()=>setModal(false)} aria-label="Close"><X size={18}/></button><span className="wishlistLabel">{editing ? "EDIT YOUR WISH" : "ADD SOMETHING LOVELY"}</span><h2>{editing ? "Update your wish" : "Add a new wish"}</h2>
         <form className="giftForm" onSubmit={saveGift}>
+          {error && <div className="authMessage" role="status">{error}</div>}
           <label>Title *<input required maxLength={100} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="What would you love?"/></label>
           <label>Description<textarea rows={3} maxLength={1000} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Details, color, size, or a little note"/></label>
-          <label>Image URL<input type="url" value={form.image_url} onChange={e=>setForm({...form,image_url:e.target.value})} placeholder="https://..."/></label>
+          <label>Image file<input ref={imageInputRef} type="file" accept={Object.keys(IMAGE_EXTENSIONS).join(",")} onChange={selectImage} aria-describedby="giftImageHelp"/></label>
+          {imageFile && <div className="giftImageSelection"><span>{imageFile.name}</span><button type="button" onClick={clearSelectedImage}>Remove file</button></div>}
+          <p className="giftImageHelp" id="giftImageHelp">JPEG, PNG, WebP, GIF or AVIF · up to 10 MB. A selected file replaces the URL image.</p>
+          <label>Or image URL<input type="url" value={form.image_url} onChange={e=>setForm({...form,image_url:e.target.value})} placeholder="https://..."/></label>
           <label>Price (₸)<input type="number" min="0" step="1" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="Optional"/></label>
           <label>Shop link<input type="url" value={form.shop_url} onChange={e=>setForm({...form,shop_url:e.target.value})} placeholder="https://store.com/item"/></label>
           <label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
