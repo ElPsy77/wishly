@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { safeHttpUrl } from "@/lib/validation";
-import { Copy, LogOut, Plus, Pencil, Trash2, X, ExternalLink, Eye, Gift, Lock } from "lucide-react";
+import { Copy, LogOut, Plus, Pencil, Trash2, X, ExternalLink, Eye, Gift, Lock, Heart } from "lucide-react";
 
 type Wishlist = { id: string; title: string; description: string };
 type GiftItem = { id: string; wishlist_id: string; title: string; description: string; image_url: string; price: number | null; currency: string; shop_url: string; category: string };
