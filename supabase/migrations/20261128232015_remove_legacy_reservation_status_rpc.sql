@@ -1,0 +1,1 @@
+drop function if exists public.gift_reservation_status();

@@ -4,6 +4,8 @@ create index if not exists gifts_wishlist_id_idx
 create index if not exists gift_reservations_reserved_by_idx
   on public.gift_reservations (reserved_by);
 
+-- Supersede the status RPC with a privacy-preserving boolean identifying only
+-- whether the current caller owns the reservation (never expose user identity).
 drop function if exists public.gift_reservation_status(uuid);
 create function public.gift_reservation_status(p_wishlist_id uuid)
 returns table (gift_id uuid, is_reserved boolean, is_reserved_by_me boolean)
@@ -26,6 +28,7 @@ $$;
 revoke execute on function public.gift_reservation_status(uuid) from public;
 grant execute on function public.gift_reservation_status(uuid) to anon, authenticated;
 
+-- Evaluate auth.uid() once per statement instead of once per candidate row.
 drop policy if exists "Owners can create wishlist" on public.wishlists;
 create policy "Owners can create wishlist" on public.wishlists
   for insert to authenticated
