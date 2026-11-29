@@ -17,13 +17,17 @@ export default function Home() {
   useEffect(() => {
     let active = true;
     try {
-      createClient().auth.getUser().then(({ data }) => {
+      const supabase = createClient();
+      supabase.auth.getUser().then(({ data }) => {
         if (active) setSignedIn(!!data.user);
       }).catch(() => {});
+      const authListener = supabase.auth.onAuthStateChange((_event, session) => {
+        if (active) setSignedIn(!!session?.user);
+      });
     } catch {
       // Без настроенного Supabase показываем страницу для новых пользователей.
     }
-    return () => { active = false; };
+    return () => { active = false; authListener.data.subscription.unsubscribe(); };
   }, []);
 
   const ctaHref = signedIn ? "/dashboard" : "/auth";
