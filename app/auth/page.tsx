@@ -35,7 +35,21 @@ export default function AuthPage() {
     }
   }
 
-  async function signInWithProvider(provider: "google" | "apple") {\n    setLoading(true);\n    setMessage("");\n    try {\n      const supabase = createClient();\n      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;\n      const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } });\n      if (error) throw error;\n    } catch (error) {\n      setMessage(error instanceof Error ? error.message : "Could not start social sign in.");\n      setLoading(false);\n    }\n  }\n\n  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function signInWithProvider(provider: "google" | "apple") {
+    setLoading(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+      const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } });
+      if (error) throw error;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not start social sign in.");
+      setLoading(false);
+    }
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
