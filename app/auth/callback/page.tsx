@@ -36,11 +36,20 @@ export default function AuthCallbackPage() {
       }
 
       const supabase = createClient();
-      const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+      // createBrowserClient enables detectSessionInUrl, so Supabase processes
+      // the PKCE code while the client initializes. Calling
+      // exchangeCodeForSession here again consumes the verifier twice and
+      // reports "PKCE code verifier not found" even after a successful login.
+      const { data, error: sessionError } = await supabase.auth.getSession();
       if (!active) return;
 
-      if (exchangeError) {
-        setError(exchangeError.message);
+      if (sessionError) {
+        setError(sessionError.message);
+        return;
+      }
+
+      if (!data.session) {
+        setError("Could not complete email confirmation. Please request a new confirmation email.");
         return;
       }
 

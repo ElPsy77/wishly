@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { safeHttpUrl } from "@/lib/validation";
 import { ArrowLeft, ExternalLink, Gift, Heart, Lock, Check } from "lucide-react";
 
 type Wishlist = { id: string; owner_id: string; title: string; description: string };
@@ -28,8 +29,9 @@ export default function PublicWishlistPage() {
     setLoading(true); setMessage("");
     try {
       const supabase = createClient();
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      const { data: { session }, error: authError } = await supabase.auth.getSession();
       if (authError) throw authError;
+      const user = session?.user ?? null;
       setUserId(user?.id ?? null);
       const { data: wishlist, error: listError } = await supabase.from("wishlists").select("id,owner_id,title,description").eq("id", id).maybeSingle();
       if (listError) throw listError;
@@ -74,15 +76,15 @@ export default function PublicWishlistPage() {
   }
 
   return <main className="publicWishlistShell">
-    <nav className="publicWishNav"><Link href="/" className="authBack"><ArrowLeft size={16}/> Wishly</Link><Link href="/auth" className="publicSignIn">{userId ? "Account" : "Sign in"} <Heart size={15}/></Link></nav>
+    <nav className="publicWishNav"><Link href="/" className="authBack"><ArrowLeft size={16}/> Wishly</Link><Link href={userId ? "/dashboard" : "/auth"} className="publicSignIn">{userId ? "My wishlist" : "Sign in"} <Heart size={15}/></Link></nav>
     {loading ? <div className="publicLoading">Opening this little wishlist…</div> : !list ? <section className="publicEmpty"><Gift size={28}/><h1>Wishlist not found</h1><p>This list may have been removed or the link is incorrect.</p></section> : <>
       <header className="publicWishHero"><span className="wishlistLabel">A LITTLE COLLECTION OF LOVELY THINGS</span><h1>{list.title}</h1><p>{list.description || "A collection of things that make life lovely."}</p>{isOwner && <div className="publicOwnerNotice"><Lock size={14}/> You are viewing your own wishlist. Reservation details are hidden.</div>}</header>
       {message && <div className="publicMessage" role="status">{message}</div>}
       <section className="publicWishSection"><div className="publicWishTitle"><div><span className="wishlistLabel">THE WISHES</span><h2>Little wishes <span>({items.length})</span></h2></div></div>
         {items.length===0 ? <div className="publicEmpty"><Gift size={24}/><p>There are no wishes here yet.</p></div> : <div className="publicGiftGrid">{items.map(item=><article className="publicGiftCard" key={item.id}>
-          <div className="publicGiftPhoto">{item.image_url ? <img src={item.image_url} alt={item.title}/> : <div className="giftPlaceholder"><Gift size={28}/></div>}<span className="ownerCategory">{item.category}</span>{!isOwner && statuses[item.id]?.isReserved && <span className="reservedBadge"><Check size={13}/> {statuses[item.id].isReservedByMe ? "Reserved by you" : "Reserved"}</span>}</div>
+          <div className="publicGiftPhoto">{safeHttpUrl(item.image_url) ? <img src={safeHttpUrl(item.image_url)!} alt={item.title}/> : <div className="giftPlaceholder"><Gift size={28}/></div>}<span className="ownerCategory">{item.category}</span>{!isOwner && statuses[item.id]?.isReserved && <span className="reservedBadge"><Check size={13}/> {statuses[item.id].isReservedByMe ? "Reserved by you" : "Reserved"}</span>}</div>
           <div className="publicGiftBody"><h3>{item.title}</h3>{item.description && <p>{item.description}</p>}{item.price != null && <div className="ownerPrice">{Number(item.price).toLocaleString("ru-RU")} {item.currency==="KZT"?"₸":item.currency}</div>}
-          {!isOwner && <div className="publicGiftActions">{item.shop_url && <a href={item.shop_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View in shop</a>}<button disabled={busy===item.id || (!!statuses[item.id]?.isReserved && !statuses[item.id]?.isReservedByMe)} className={statuses[item.id]?.isReserved?"isReserved":""} onClick={()=>toggleReservation(item)}>{busy===item.id?"Please wait…":statuses[item.id]?.isReserved?(statuses[item.id]?.isReservedByMe?"Release reservation":"Already reserved"):"Reserve this gift"}</button></div>}
+          {!isOwner && <div className="publicGiftActions">{safeHttpUrl(item.shop_url) && <a href={safeHttpUrl(item.shop_url)!} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View in shop</a>}<button disabled={busy===item.id || (!!statuses[item.id]?.isReserved && !statuses[item.id]?.isReservedByMe)} className={statuses[item.id]?.isReserved?"isReserved":""} onClick={()=>toggleReservation(item)}>{busy===item.id?"Please wait…":statuses[item.id]?.isReserved?(statuses[item.id]?.isReservedByMe?"Release reservation":"Already reserved"):"Reserve this gift"}</button></div>}
           </div>
         </article>)}</div>}
       </section>

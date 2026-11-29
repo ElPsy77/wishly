@@ -3,8 +3,10 @@
 ## 1. Create a Supabase project
 Create a project and keep its database password private.
 
-## 2. Run the migration
-Open **SQL Editor → New query**, paste the contents of `supabase/migrations/202611290001_wishly_schema.sql`, then run it.
+## 2. Apply database migrations
+For a new project, run the SQL files in `supabase/migrations/` in version order. For the connected Wishly project, the first four migrations are already applied; only run any migration that is newer than the latest version recorded in Supabase.
+
+The newest migration adds HTTP(S)-only checks for gift image and shop links. It is safe for existing rows and is enforced for new or updated rows.
 
 ## 3. Add environment variables to Vercel
 Project → Settings → Environment Variables:

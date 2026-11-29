@@ -24,7 +24,7 @@ export default function AuthPage() {
     setMessage("");
     try {
       const supabase = createClient();
-      const redirectTo = "https://wishly-elpsy77s-projects.vercel.app/auth/callback?next=" + encodeURIComponent(nextPath);
+      const redirectTo = window.location.origin + "/auth/callback?next=" + encodeURIComponent(nextPath);
       const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: redirectTo } });
       if (error) throw error;
       setMessage("Confirmation email requested. Check your inbox and spam folder.");
@@ -42,7 +42,7 @@ export default function AuthPage() {
     try {
       const supabase = createClient();
       if (mode === "signup") {
-        const redirectTo = "https://wishly-elpsy77s-projects.vercel.app/auth/callback?next=" + encodeURIComponent(nextPath);
+        const redirectTo = window.location.origin + "/auth/callback?next=" + encodeURIComponent(nextPath);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
