@@ -45,6 +45,20 @@ export default function AuthPage() {
     }
   }
 
+  async function signInWithProvider(provider: "google" | "apple") {
+    setLoading(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const redirectTo = window.location.origin + "/auth/callback?next=" + encodeURIComponent(nextPath);
+      const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } });
+      if (error) throw error;
+    } catch (error) {
+      setMessage(authErrorText(error, "Не удалось начать вход через выбранный сервис."));
+      setLoading(false);
+    }
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
@@ -82,6 +96,11 @@ export default function AuthPage() {
         <p className="authEyebrow">{mode === "signup" ? "МЕСТО ДЛЯ ВАШИХ ЖЕЛАНИЙ" : "СНОВА РАДЫ ВАС ВИДЕТЬ"}</p>
         <h1>{mode === "signup" ? "Создайте свой список." : "С возвращением."}</h1>
         <p className="authIntro">{mode === "signup" ? "Сохраните то, что нравится, и поделитесь списком с близкими." : "Войдите, чтобы открыть свой список желаний."}</p>
+        <div className="authSocialButtons">
+          <button type="button" className="authSocialButton" onClick={() => signInWithProvider("google")} disabled={loading}><span className="authGoogleMark">G</span> Продолжить с Google</button>
+          <button type="button" className="authSocialButton" onClick={() => signInWithProvider("apple")} disabled={loading}><span className="authAppleMark"></span> Продолжить с Apple</button>
+        </div>
+        <div className="authDivider"><span>или через почту</span></div>
         <form onSubmit={handleSubmit} className="authForm">
           <label>Электронная почта<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
           <label>Пароль<input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={6} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Не менее 6 символов"/></label>
