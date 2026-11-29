@@ -31,16 +31,25 @@ export default function AuthCallbackPage() {
 
       const code = url.searchParams.get("code");
       if (!code) {
-        if (active) setError("Confirmation link is missing or has expired. Please request a new email.");
+        if (active) setError("Ссылка для подтверждения устарела или отсутствует. Запросите новое письмо.");
         return;
       }
 
       const supabase = createClient();
-      const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+      // createBrowserClient enables detectSessionInUrl, so Supabase processes
+      // the PKCE code while the client initializes. Calling
+      // exchangeCodeForSession here again consumes the verifier twice and
+      // reports "PKCE code verifier not found" even after a successful login.
+      const { data, error: sessionError } = await supabase.auth.getSession();
       if (!active) return;
 
-      if (exchangeError) {
-        setError(exchangeError.message);
+      if (sessionError) {
+        setError(sessionError.message);
+        return;
+      }
+
+      if (!data.session) {
+        setError("Не удалось подтвердить адрес. Запросите новое письмо для подтверждения.");
         return;
       }
 
@@ -49,7 +58,7 @@ export default function AuthCallbackPage() {
     }
 
     finishSignIn().catch((cause: unknown) => {
-      if (active) setError(cause instanceof Error ? cause.message : "Could not finish email confirmation.");
+      if (active) setError(cause instanceof Error ? cause.message : "Не удалось завершить подтверждение почты.");
     });
 
     return () => {
@@ -61,15 +70,15 @@ export default function AuthCallbackPage() {
     <main className="authShell">
       <section className="authCard" aria-live="polite">
         <div className="authBrand">wishly<span>✳</span></div>
-        <h1>{error ? "Confirmation failed." : "Confirming your email…"}</h1>
+        <h1>{error ? "Не удалось подтвердить почту" : "Подтверждаем почту…"}</h1>
         <p className="authIntro">
           {error
             ? error
-            : "Please wait while we securely finish signing you in."}
+            : "Подождите, мы завершаем вход в аккаунт."}
         </p>
         {error && (
           <a className="authSubmit" href="/auth">
-            Return to sign in
+            Вернуться ко входу
           </a>
         )}
       </section>
