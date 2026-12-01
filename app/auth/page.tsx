@@ -25,8 +25,12 @@ export default function AuthPage() {
   const router = useRouter();
   const [nextPath, setNextPath] = useState("/dashboard");
   useEffect(() => {
-    const candidate = new URLSearchParams(window.location.search).get("next");
+    const params = new URLSearchParams(window.location.search);
+    const candidate = params.get("next");
     if (candidate && candidate.startsWith("/") && !candidate.startsWith("//")) setNextPath(candidate);
+    if (params.get("confirmation") === "failed") {
+      setMessage("Почта подтверждена, но вход не завершился. Попробуйте войти с этой почтой и паролем в том же браузере.");
+    }
   }, []);
 
   async function resendConfirmation() {
