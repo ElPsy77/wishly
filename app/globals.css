@@ -366,7 +366,6 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 .authSocialButton:hover:not(:disabled) { background: #f6f7f4; }
 .authSocialButton:disabled { opacity: .6; cursor: wait; }
 .authGoogleMark { font: 700 18px Arial, sans-serif; color: #4285f4; }
-.authAppleMark { font-size: 18px; line-height: 1; color: #171717; }
 .authDivider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: #a0a59e; font-size: 11px; }
 .authDivider::before, .authDivider::after { content: ""; height: 1px; flex: 1; background: #e4e6df; }
 
@@ -425,7 +424,6 @@ body { background: var(--paper); color: var(--ink); }
 .authForm input:focus, .giftForm input:focus, .giftForm textarea:focus, .giftForm select:focus { border-color: #5276ff; box-shadow: 0 0 0 3px #3158ff2b; }
 .authSocialButton { border-color: #37383c; background: #101113; color: #f3f3f4; }
 .authSocialButton:hover:not(:disabled) { background: #222327; }
-.authAppleMark { color: #f3f3f4; }
 .authDivider { color: #8f9097; }
 .authDivider::before, .authDivider::after { background: #343539; }
 .authMessage { border-color: #4a3329; background: #2a201b; color: #ffc4a6; }

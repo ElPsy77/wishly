@@ -45,7 +45,7 @@ export default function AuthPage() {
     }
   }
 
-  async function signInWithProvider(provider: "google" | "apple") {
+  async function signInWithProvider(provider: "google") {
     setLoading(true);
     setMessage("");
     try {
@@ -98,7 +98,6 @@ export default function AuthPage() {
         <p className="authIntro">{mode === "signup" ? "Сохраните то, что нравится, и поделитесь списком с близкими." : "Войдите, чтобы открыть свой список желаний."}</p>
         <div className="authSocialButtons">
           <button type="button" className="authSocialButton" onClick={() => signInWithProvider("google")} disabled={loading}><span className="authGoogleMark">G</span> Продолжить с Google</button>
-          <button type="button" className="authSocialButton" onClick={() => signInWithProvider("apple")} disabled={loading}><span className="authAppleMark"></span> Продолжить с Apple</button>
         </div>
         <div className="authDivider"><span>или через почту</span></div>
         <form onSubmit={handleSubmit} className="authForm">
