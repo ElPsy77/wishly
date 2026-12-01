@@ -83,7 +83,7 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 .shareBubbleIcon { background: var(--sage); color: var(--forest); }
 .artCaption { position: absolute; bottom: 18px; left: 22px; color: #8a958b; font-size: 8px; font-weight: 700; letter-spacing: 1.4px; }
 .howSection { padding: 74px 0 86px; border-top: 1px solid var(--line); }
-.sectionIntro { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 33px; }
+.sectionIntro { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; margin-bottom: 33px; }
 .sectionIntro h2, .closingCard h2 { margin: 10px 0 0; color: var(--forest-deep); font: 400 clamp(37px, 5vw, 58px)/1.02 var(--serif); letter-spacing: -.055em; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
 .step { min-width: 0; min-height: 208px; padding: 23px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); transition: transform .2s ease, box-shadow .2s ease; }
@@ -135,7 +135,7 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 .dashboardSignout:hover { background: var(--sage); }
 .dashboardMain { max-width: 760px; min-width: 0; margin: 65px auto 85px; }
 .dashboardWide { max-width: 1080px; }
-.dashboardIntro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 27px; }
+.dashboardIntro { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 27px; }
 .dashboardIntro .authEyebrow { margin: 0; }
 .dashboardMain h1 { margin: 14px 0 0; color: var(--forest-deep); font: 400 clamp(43px, 6.1vw, 70px)/.98 var(--serif); letter-spacing: -.06em; overflow-wrap: anywhere; }
 .dashboardMain h1 em { color: var(--coral); font-weight: 400; }
@@ -156,7 +156,7 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 .dashboardActions .dashboardAdd:hover { background: #c96c52; }
 .wishlistPanel small { position: relative; z-index: 1; display: flex; align-items: center; gap: 7px; color: #c6d0c8; font-size: 10px; }
 .dashboardError { margin-top: 13px; }
-.ownerGiftHeader { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin: 44px 0 18px; }
+.ownerGiftHeader { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin: 44px 0 18px; }
 .ownerGiftHeader .wishlistLabel { color: #7d8a7f; }
 .ownerGiftHeader h2 { margin: 7px 0 0; color: var(--forest-deep); font: 34px/1 var(--serif); letter-spacing: -.04em; }
 .ownerGiftHeader h2 span { margin-left: 5px; color: #919b91; font: 13px var(--sans); }
@@ -190,6 +190,13 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 .giftForm { display: flex; flex-direction: column; gap: 14px; }
 .giftForm textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
 .giftForm .authSubmit { margin-top: 5px; }
+.shopLinksField { display: flex; flex-direction: column; gap: 8px; }
+.shopLinksTitle { color: #59645d; font-size: 11px; font-weight: 700; }
+.shopLinkRow { display: grid; grid-template-columns: minmax(0, 1fr) 42px; gap: 8px; align-items: center; }
+.shopLinkRemove, .shopLinkAdd { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #dfe3dc; border-radius: 999px; background: #fff; color: #657268; cursor: pointer; }
+.shopLinkRemove { width: 42px; padding: 0; border-radius: 11px; }
+.shopLinkAdd { align-self: flex-start; padding: 0 14px; font-size: 11px; font-weight: 700; }
+.shopLinkRemove:hover, .shopLinkAdd:hover { border-color: #a7b5a8; background: var(--sage); }
 .giftFileLabel input[type="file"] { padding: 8px; background: #f6f7f3; font-size: 11px; }
 .giftFileLabel input[type="file"]::file-selector-button { min-height: 31px; margin-right: 10px; padding: 0 11px; border: 0; border-radius: 8px; background: var(--sage); color: var(--forest); font-size: 11px; font-weight: 700; cursor: pointer; }
 .giftImageHelp { margin: -6px 0 0; color: #839087; font-size: 10px; line-height: 1.55; }
@@ -207,7 +214,7 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 .publicWishHero > p { max-width: 600px; margin: auto; color: #768178; font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
 .publicOwnerNotice { width: fit-content; max-width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 19px auto 0; padding: 10px 14px; border: 1px solid #dce6dc; border-radius: 999px; background: #eef3ed; color: #637468; font-size: 11px; line-height: 1.45; }
 .publicWishSection { padding: 20px 0 75px; }
-.publicWishTitle { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+.publicWishTitle { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
 .publicWishTitle .wishlistLabel { color: #7e8b80; }
 .publicWishTitle h2 { margin: 7px 0 0; color: var(--forest-deep); font: 33px/1 var(--serif); letter-spacing: -.04em; }
 .publicWishTitle h2 span { color: #95a095; font: 13px var(--sans); }
@@ -338,3 +345,197 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 .authAppleMark { font-size: 18px; line-height: 1; color: #171717; }
 .authDivider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: #a0a59e; font-size: 11px; }
 .authDivider::before, .authDivider::after { content: ""; height: 1px; flex: 1; background: #e4e6df; }
+
+/* Dark catalog inspired by Ohmywishes: compact navigation, sidebar and image-first cards. */
+:root {
+  --paper: #070708;
+  --surface: #17181a;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: #2a2b2e;
+  --forest: #3158ff;
+  --forest-deep: #17181a;
+  --coral: #ff6a1a;
+  --coral-soft: #2a201b;
+  --sage: #242528;
+}
+body { background: var(--paper); color: var(--ink); }
+.logo { color: #f7f7f8; }
+.logo span { color: var(--coral); }
+.eyebrow, .wishlistLabel, .authEyebrow { color: #a1a1aa; }
+.primary, .authSubmit { background: #2454ff; }
+.primary:hover, .authSubmit:hover:not(:disabled) { background: #1742df; box-shadow: none; }
+.homeShell { max-width: 1780px; }
+.nav, .dashboardNav, .publicWishNav { border-color: #252629; }
+.navlinks a, .siteFooter > a:last-child { color: #a1a1aa; }
+.navCta, .publicWishNav .publicSignIn, .dashboardSignout { border-color: #343539; color: #f4f4f5; background: #161719; }
+.navCta:hover, .publicWishNav .publicSignIn:hover, .dashboardSignout:hover { border-color: #56575a; background: #242528; }
+.hero h1, .sectionIntro h2, .closingCard h2 { color: #f5f5f6; }
+.heroCopy > .eyebrow { color: #b2b2b8; }
+.heroCopy > p, .heroActions > span, .heroTrust { color: #a1a1aa; }
+.heroArt { border-color: #26272a; background: radial-gradient(ellipse at 18% 20%, #38271f 0, transparent 35%), radial-gradient(ellipse at 85% 78%, #20283b 0, transparent 39%), #111214; }
+.previewCard { border-color: #333438; background: #191a1d; box-shadow: 0 25px 70px #0009; }
+.previewTop, .previewInfo > span:last-child, .previewMore { color: #a1a1aa; }
+.previewInfo strong { color: #f3f3f4; }
+.previewMiniRow { border-color: #303135; }
+.artNote, .shareBubble { border-color: #393a3d; background: #191a1def; color: #c1c1c6; }
+.howSection, .siteFooter { border-color: #28292c; }
+.step { border-color: #2b2c30; background: #151618; }
+.stepTop, .step p, .siteFooter p { color: #a1a1aa; }
+.step h3 { color: #f2f2f3; }
+.stepIcon, .shareBubbleIcon { background: #252629; color: #d9d9dc; }
+.step:nth-child(2) .stepIcon { background: #33231b; color: #ff8a45; }
+.closingCard { background: #17181a; border: 1px solid #2a2b2e; }
+.closingCard .eyebrow { color: #b5b5ba; }
+.closingCard h2 em { color: #ff9562; }
+.closingLink { background: #2454ff; color: #fff; }
+.closingLink:hover { background: #1742df; }
+.authShell { background: radial-gradient(ellipse at 15% 10%, #241b17 0, transparent 34%), radial-gradient(ellipse at 90% 95%, #171c29 0, transparent 38%), var(--paper); }
+.authBack { color: #b1b1b7; }
+.authCard { border-color: #2b2c30; background: #151618ed; box-shadow: 0 28px 80px #0008; }
+.authBrand { color: #f6f6f7; }
+.authCard h1 { color: #f5f5f6; }
+.authIntro, .authSwitch, .authFoot { color: #a1a1aa; }
+.authForm label, .giftForm label, .shopLinksTitle { color: #d2d2d5; }
+.authForm input, .giftForm input, .giftForm textarea, .giftForm select { border-color: #37383c; background: #101113; color: #f4f4f5; }
+.authForm input:focus, .giftForm input:focus, .giftForm textarea:focus, .giftForm select:focus { border-color: #5276ff; box-shadow: 0 0 0 3px #3158ff2b; }
+.authSocialButton { border-color: #37383c; background: #101113; color: #f3f3f4; }
+.authSocialButton:hover:not(:disabled) { background: #222327; }
+.authAppleMark { color: #f3f3f4; }
+.authDivider { color: #8f9097; }
+.authDivider::before, .authDivider::after { background: #343539; }
+.authMessage { border-color: #4a3329; background: #2a201b; color: #ffc4a6; }
+.authSwitch button { color: #ff8952; }
+.authHeart { background: #2a201b; color: #ff8952; }
+.dashboardShell, .publicWishlistShell { max-width: 1840px; padding-inline: clamp(16px, 2.4vw, 38px); }
+.dashboardNav, .publicWishNav { position: sticky; top: 0; z-index: 30; min-height: 72px; margin-inline: calc(clamp(16px, 2.4vw, 38px) * -1); padding-inline: clamp(16px, 2.4vw, 38px); background: #09090af0; backdrop-filter: blur(16px); }
+.dashboardNavRight { display: flex; align-items: center; gap: 12px; }
+.dashboardWelcome { max-width: 220px; margin: 0; color: #a1a1aa; text-align: right; }
+.dashboardWelcome strong { color: #f2f2f3; }
+.appNavLinks { display: flex; align-items: center; gap: 5px; padding: 5px; border: 1px solid #292a2d; border-radius: 999px; background: #17181a; }
+.appNavLinks a { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border-radius: 999px; color: #b1b1b7; font-size: 11px; text-decoration: none; white-space: nowrap; }
+.appNavLinks a:hover { background: #252629; color: #fff; }
+.appNavLinks a.appNavActive { background: #292a2d; color: #ff823d; }
+.wishlistWorkspace { display: grid; grid-template-columns: 270px minmax(0, 1fr); align-items: start; gap: 24px; max-width: none; margin: 24px auto 80px; }
+.dashboardMain { max-width: none; min-width: 0; margin: 0; }
+.wishlistSidebar { position: sticky; top: 94px; min-width: 0; }
+.wishlistSidebarCard, .wishlistSidebarMeta { overflow: hidden; padding: 16px; border: 1px solid #292a2d; border-radius: 17px; background: #17181a; }
+.wishlistSidebarVisual { height: 112px; display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; padding: 13px; border-radius: 12px; background: radial-gradient(circle at 76% 30%, #493020 0, transparent 34%), linear-gradient(135deg, #202125, #151619 65%, #222027); color: #ff7d36; }
+.wishlistSidebarVisual > span { color: #f4f4f5; font: 26px/1 Georgia, serif; letter-spacing: -1.5px; }
+.wishlistSidebarVisual > span > span { color: #ff7834; font: 12px/1 Arial, sans-serif; }
+.wishlistSidebarVisual > svg { color: #ff7834; }
+.wishlistSidebarCard h1 { margin: 10px 0 8px; color: #f4f4f5; font: 700 23px/1.15 var(--sans); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.wishlistSidebarCard > p { margin: 0; color: #a1a1aa; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.wishlistSidebarStats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 17px 0; padding: 14px 0; border-top: 1px solid #2c2d30; border-bottom: 1px solid #2c2d30; }
+.wishlistSidebarStats > div { display: grid; gap: 5px; }
+.wishlistSidebarStats strong { min-height: 19px; display: inline-flex; align-items: center; color: #f4f4f5; font-size: 18px; }
+.wishlistSidebarStats span { color: #a1a1aa; font-size: 10px; }
+.wishlistSidebarActions { display: grid; gap: 8px; margin-bottom: 13px; }
+.wishlistSidebarActions button, .sidebarAction { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid #36373b; border-radius: 999px; background: #1c1d20; color: #e5e5e8; font-size: 11px; text-decoration: none; cursor: pointer; }
+.wishlistSidebarActions button:hover, .sidebarAction:hover { background: #27282b; }
+.wishlistSidebarActions .dashboardAdd { border-color: #3158ff; background: #2454ff; color: #fff; font-weight: 700; }
+.wishlistSidebarActions .dashboardAdd:hover { background: #1742df; }
+.wishlistSidebarCard small { display: flex; align-items: flex-start; gap: 7px; color: #aaaab0; font-size: 10px; line-height: 1.55; }
+.wishlistSidebarCard small svg { flex: none; color: #ff8a4d; }
+.wishlistSidebarMeta { display: grid; gap: 8px; margin-top: 12px; }
+.wishlistSidebarMeta strong { color: #e7e7ea; font-size: 12px; overflow-wrap: anywhere; }
+.wishlistSidebarMeta > span:last-child { color: #999aa1; font-size: 10px; line-height: 1.55; }
+.wishlistFeed { min-width: 0; }
+.feedHeader { min-height: 112px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 20px; }
+.feedHeader h2 { margin: 7px 0 6px; color: #f4f4f5; font: 700 clamp(24px, 3vw, 32px)/1.1 var(--sans); letter-spacing: -.04em; }
+.feedHeader h2 span { color: #a1a1aa; font: 500 15px var(--sans); }
+.feedHeader p { margin: 0; color: #a1a1aa; font-size: 12px; line-height: 1.5; }
+.ownerAddButton, .emptyAddButton { border-radius: 999px; background: #2454ff; }
+.ownerAddButton:hover, .emptyAddButton:hover { background: #1742df; }
+.ownerGiftHeader { display: none; }
+.ownerGiftGrid, .publicGiftGrid { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); align-items: start; gap: 19px 17px; }
+.ownerGiftCard, .publicGiftCard { overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.ownerGiftPhoto, .publicGiftPhoto { aspect-ratio: 1 / 1; border-radius: 13px; background: #202125; }
+.ownerGiftPhoto img, .publicGiftPhoto img { border-radius: inherit; }
+.ownerCategory { border: 1px solid #ffffff20; background: #111216dd; color: #f0f0f2; }
+.ownerGiftBody, .publicGiftBody { padding: 11px 2px 5px; }
+.ownerGiftBody h3, .publicGiftBody h3 { margin-bottom: 7px; color: #f0f0f2; font: 600 15px/1.35 var(--sans); }
+.ownerGiftBody p, .publicGiftBody p { color: #a1a1aa; font-size: 11px; }
+.ownerPrice { color: #cbccd0; font-size: 12px; }
+.ownerGiftButtons { gap: 6px; margin-top: 11px; }
+.ownerGiftButtons button, .ownerGiftButtons a { min-height: 34px; border-color: #343539; background: #17181a; color: #c8c8cd; font-size: 10px; }
+.ownerGiftButtons button:hover, .ownerGiftButtons a:hover { border-color: #4c4d51; background: #252629; }
+.emptyGifts, .publicNoItems { border-color: #333438; background: #151618; }
+.emptyGifts p { color: #f2f2f3; }
+.emptyGifts > span:not(.emptyGiftIcon), .publicEmpty p { color: #a1a1aa; }
+.emptyGiftIcon, .loadingMark { background: #252629; color: #ff8a4d; }
+.dashboardNote { border-color: #2e3033; background: #17181a; color: #aaaab0; }
+.dashboardNote svg { color: #ff8a4d; }
+.giftModalBackdrop { background: #000b; }
+.giftModal { border-color: #36373b; background: #18191b; box-shadow: 0 30px 100px #000b; }
+.giftModal h2, .publicEmpty h1 { color: #f4f4f5; }
+.giftModalClose { border-color: #3a3b3f; background: #222326; color: #dddde1; }
+.giftModalClose:hover { background: #303135; }
+.shopLinkRemove, .shopLinkAdd { border-color: #37383c; background: #202124; color: #d4d4d8; }
+.shopLinkRemove:hover, .shopLinkAdd:hover { border-color: #56575a; background: #2a2b2e; }
+.giftFileLabel input[type="file"] { background: #101113; }
+.giftFileLabel input[type="file"]::file-selector-button { background: #2a2b2e; color: #e8e8eb; }
+.giftImageHelp { color: #a1a1aa; }
+.giftImageSelection { background: #232427; color: #d0d0d4; }
+.giftImageSelection button { color: #ff8a4d; }
+.publicWishSection { padding: 0; }
+.publicGiftActions a, .publicGiftActions button { border-color: #35363a; background: #1b1c1f; color: #d8d8dc; }
+.publicGiftActions a:hover { background: #292a2d; }
+.publicGiftActions button { border-color: #2454ff; background: #2454ff; color: #fff; }
+.publicGiftActions button:hover:not(:disabled) { background: #1742df; }
+.publicGiftActions button.isReserved { border-color: #3b3c40; background: #252629; color: #b9b9bf; }
+.reservedBadge { border-color: #ffffff24; background: #111216e8; color: #f2f2f3; }
+.publicOwnerNotice { border-color: #37383c; background: #222326; color: #d0d0d4; }
+.publicMessage { border-color: #37383c; background: #222326; color: #dedee1; }
+.publicWishFooter { border-color: #28292c; }
+.publicWishFooter p { color: #a1a1aa; }
+
+@media (max-width: 900px) {
+  .wishlistWorkspace { grid-template-columns: 225px minmax(0, 1fr); gap: 17px; margin-top: 18px; }
+  .ownerGiftGrid, .publicGiftGrid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 17px 13px; }
+}
+@media (max-width: 700px) {
+  .dashboardNav, .publicWishNav { min-height: 62px; }
+  .appNavLinks { gap: 2px; padding: 3px; }
+  .appNavLinks a { min-height: 34px; gap: 5px; padding-inline: 9px; font-size: 10px; }
+  .dashboardNavRight { gap: 7px; }
+  .dashboardWelcome { display: none; }
+  .dashboardSignout { min-height: 38px; padding-inline: 10px; font-size: 10px; }
+  .wishlistWorkspace { grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 14px auto 55px; }
+  .wishlistSidebar { position: static; }
+  .wishlistSidebarCard { display: grid; grid-template-columns: 100px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  .wishlistSidebarVisual { grid-row: span 5; height: 100px; margin: 0; padding: 10px; }
+  .wishlistSidebarVisual > span { font-size: 21px; }
+  .wishlistSidebarCard > .wishlistLabel { align-self: end; }
+  .wishlistSidebarCard h1 { margin: 7px 0 5px; font-size: 20px; }
+  .wishlistSidebarCard > p { font-size: 11px; }
+  .wishlistSidebarStats, .wishlistSidebarActions, .wishlistSidebarCard small, .publicOwnerNotice, .sidebarAction { grid-column: 1 / -1; }
+  .wishlistSidebarStats { margin: 13px 0; padding: 11px 0; }
+  .wishlistSidebarActions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wishlistSidebarActions button { min-width: 0; min-height: 40px; padding-inline: 7px; font-size: 10px; }
+  .wishlistSidebarMeta { display: none; }
+  .feedHeader { min-height: 0; align-items: center; margin-bottom: 14px; }
+  .feedHeader h2 { font-size: 25px; }
+  .feedHeader p { font-size: 11px; }
+  .ownerAddButton { min-height: 40px; padding-inline: 11px; font-size: 10px; white-space: nowrap; }
+  .ownerGiftGrid, .publicGiftGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 11px; }
+  .ownerGiftPhoto, .publicGiftPhoto { aspect-ratio: 1 / 1; }
+  .ownerGiftBody h3, .publicGiftBody h3 { font-size: 13px; }
+  .ownerGiftButtons { gap: 5px; }
+  .ownerGiftButtons button, .ownerGiftButtons a { min-height: 34px; gap: 4px; padding-inline: 7px; font-size: 9px; }
+  .publicGiftActions { gap: 6px; margin-top: 10px; }
+  .publicGiftActions a, .publicGiftActions button { min-height: 39px; gap: 5px; padding: 7px 6px; font-size: 10px; }
+  .publicWishFooter { flex-direction: row; align-items: center; }
+}
+@media (max-width: 390px) {
+  .appNavLinks a { padding-inline: 7px; font-size: 9px; }
+  .publicWishNav .publicSignIn { min-height: 38px; padding-inline: 9px; font-size: 10px; }
+  .wishlistSidebarCard { grid-template-columns: 82px minmax(0, 1fr); column-gap: 10px; padding: 12px; }
+  .wishlistSidebarVisual { height: 82px; padding: 8px; }
+  .wishlistSidebarVisual > span { font-size: 18px; }
+  .wishlistSidebarCard h1 { font-size: 18px; }
+  .wishlistSidebarCard > p { font-size: 10px; }
+  .wishlistSidebarActions { gap: 6px; }
+  .wishlistSidebarActions button { font-size: 9px; }
+  .ownerGiftButtons button, .ownerGiftButtons a { font-size: 8px; }
+}

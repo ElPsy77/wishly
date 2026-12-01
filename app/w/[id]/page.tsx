@@ -4,17 +4,22 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { safeHttpUrl } from "@/lib/validation";
-import { ArrowLeft, ExternalLink, Gift, Heart, Lock, Check } from "lucide-react";
+import { safeHttpUrl, shopLinkLabel } from "@/lib/validation";
+import { ArrowLeft, ExternalLink, Gift, Heart, Lock, Check, Pencil } from "lucide-react";
 
 type Wishlist = { id: string; owner_id: string; title: string; description: string };
-type GiftItem = { id: string; wishlist_id: string; title: string; description: string; image_url: string; price: number | null; currency: string; shop_url: string; category: string };
+type GiftItem = { id: string; wishlist_id: string; title: string; description: string; image_url: string; price: number | null; currency: string; shop_url: string; shop_urls?: string[]; category: string };
 type Status = { gift_id: string; is_reserved: boolean; is_reserved_by_me: boolean };
 type ReservationStatus = { isReserved: boolean; isReservedByMe: boolean };
 const categoryLabels: Record<string, string> = {
   Other: "Другое", Beauty: "Красота", Jewelry: "Украшения", Fashion: "Одежда и аксессуары",
   Home: "Для дома", Tech: "Техника", Books: "Книги", Travel: "Путешествия", Flowers: "Цветы", Experiences: "Впечатления",
 };
+
+function getShopUrls(item: Pick<GiftItem, "shop_url" | "shop_urls">) {
+  const urls = Array.isArray(item.shop_urls) ? item.shop_urls.filter(Boolean) : [];
+  return urls.length ? urls : item.shop_url ? [item.shop_url] : [];
+}
 
 export default function PublicWishlistPage() {
   const params = useParams<{ id: string }>();
@@ -82,17 +87,29 @@ export default function PublicWishlistPage() {
   }
 
   return <main className="publicWishlistShell">
-    <nav className="publicWishNav"><Link href="/" className="logo">wishly<span>✳</span></Link><Link href={userId ? "/dashboard" : "/auth"} className="publicSignIn">{userId ? "Мой список" : "Войти"} <Heart size={15}/></Link></nav>
+    <nav className="publicWishNav"><Link href="/" className="logo">wishly<span>✳</span></Link><div className="appNavLinks"><Link href="/" className="appNavActive"><Gift size={15}/> Желания</Link><Link href="/auth"><Heart size={15}/> Создать список</Link></div><Link href={userId ? "/dashboard" : "/auth"} className="publicSignIn">{userId ? "Мой список" : "Войти"} <Heart size={15}/></Link></nav>
     {loading ? <div className="publicLoading"><span className="loadingMark"><Gift size={20}/></span>Открываем ваш список…</div> : !list ? <section className="publicEmpty"><span className="emptyGiftIcon"><Gift size={26}/></span><h1>{loadError ? "Не удалось открыть список" : "Список не найден"}</h1><p>{loadError ? message : "Возможно, ссылка устарела или в ней допущена ошибка."}</p>{!loadError && <Link className="primary" href="/">На главную <ArrowLeft size={16}/></Link>}</section> : <>
-      <header className="publicWishHero"><span className="eyebrow">СПИСОК ЖЕЛАНИЙ</span><h1>{list.title}</h1><p>{list.description || "То, что хочется сохранить и разделить с близкими."}</p>{isOwner && <div className="publicOwnerNotice"><Lock size={14}/> Это ваш список. Бронирования скрыты от владельца.</div>}</header>
-      {message && <div className="publicMessage" role="status">{message}</div>}
-      <section className="publicWishSection"><div className="publicWishTitle"><div><span className="wishlistLabel">ЧТО БЫЛО БЫ ПРИЯТНО</span><h2>Желания <span>({items.length})</span></h2></div></div>
+      <section className="wishlistWorkspace publicWorkspace">
+        <aside className="wishlistSidebar"><div className="wishlistSidebarCard">
+          <div className="wishlistSidebarVisual"><span>wishly<span>✳</span></span><Heart size={18}/></div>
+          <span className="wishlistLabel">СПИСОК ЖЕЛАНИЙ</span><h1>{list.title}</h1>
+          <p>{list.description || "То, что хочется сохранить и разделить с близкими."}</p>
+          <div className="wishlistSidebarStats"><div><strong>{items.length}</strong><span>желаний</span></div><div><strong><Lock size={14}/></strong><span>бронь тайная</span></div></div>
+          {isOwner ? <div className="publicOwnerNotice"><Lock size={14}/> Бронирования друзей скрыты от владельца списка.</div> : <div className="publicOwnerNotice"><Heart size={14}/> Выберите подарок и посмотрите варианты магазинов.</div>}
+          {isOwner && <Link href="/dashboard" className="sidebarAction"><Pencil size={15}/> Управлять списком</Link>}
+        </div><div className="wishlistSidebarMeta"><span className="wishlistLabel">КАК ЭТО РАБОТАЕТ</span><strong>Дарить стало проще</strong><span>Выберите удобный магазин. Бронь помогает друзьям не повториться, а вам сохранить сюрприз.</span></div></aside>
+        <div className="wishlistFeed">
+          <header className="feedHeader"><div><span className="wishlistLabel">ЧТО БЫЛО БЫ ПРИЯТНО</span><h2>Желания <span>{items.length}</span></h2><p>Идеи подарков и ссылки на магазины — всё в одном месте.</p></div></header>
+          {message && <div className="publicMessage" role="status">{message}</div>}
+          <section className="publicWishSection">
         {items.length===0 ? <div className="publicEmpty publicNoItems"><span className="emptyGiftIcon"><Gift size={23}/></span><p>Пока в списке нет желаний.</p></div> : <div className="publicGiftGrid">{items.map(item=><article className="publicGiftCard" key={item.id}>
           <div className="publicGiftPhoto">{safeHttpUrl(item.image_url) ? <img src={safeHttpUrl(item.image_url)!} alt={item.title}/> : <div className="giftPlaceholder"><Gift size={28}/></div>}<span className="ownerCategory">{categoryLabels[item.category] || item.category}</span>{!isOwner && statuses[item.id]?.isReserved && <span className="reservedBadge"><Check size={13}/> {statuses[item.id].isReservedByMe ? "Выбрали" : "Забронировано"}</span>}</div>
           <div className="publicGiftBody"><h3>{item.title}</h3>{item.description && <p>{item.description}</p>}{item.price != null && <div className="ownerPrice">{Number(item.price).toLocaleString("ru-RU")} {item.currency==="KZT"?"₸":item.currency}</div>}
-          {!isOwner && <div className="publicGiftActions">{safeHttpUrl(item.shop_url) && <a href={safeHttpUrl(item.shop_url)!} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> Открыть магазин</a>}<button disabled={busy===item.id || (!!statuses[item.id]?.isReserved && !statuses[item.id]?.isReservedByMe)} className={statuses[item.id]?.isReserved?"isReserved":""} onClick={()=>toggleReservation(item)}>{busy===item.id?"Подождите…":statuses[item.id]?.isReserved?(statuses[item.id]?.isReservedByMe?"Отменить бронь":"Уже выбрали"):"Забронировать"}</button></div>}
+          {!isOwner && <div className="publicGiftActions">{getShopUrls(item).map((url,index)=>{const safeUrl=safeHttpUrl(url);return safeUrl?<a key={`${item.id}-shop-${index}`} href={safeUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> {shopLinkLabel(safeUrl,index)}</a>:null})}<button disabled={busy===item.id || (!!statuses[item.id]?.isReserved && !statuses[item.id]?.isReservedByMe)} className={statuses[item.id]?.isReserved?"isReserved":""} onClick={()=>toggleReservation(item)}>{busy===item.id?"Подождите…":statuses[item.id]?.isReserved?(statuses[item.id]?.isReservedByMe?"Отменить бронь":"Уже выбрали"):"Забронировать"}</button></div>}
           </div>
         </article>)}</div>}
+          </section>
+        </div>
       </section>
     </>}
     <footer className="publicWishFooter"><Link href="/" className="logo">wishly<span>✳</span></Link><p>Список желаний — не обещание ✦</p></footer>

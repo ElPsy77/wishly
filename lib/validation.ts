@@ -9,3 +9,11 @@ export function safeHttpUrl(value: string | null | undefined): string | null {
     return null;
   }
 }
+
+export function shopLinkLabel(value: string, index: number): string {
+  try {
+    return new URL(value).hostname.replace(/^www\./i, "") || `Магазин ${index + 1}`;
+  } catch {
+    return `Магазин ${index + 1}`;
+  }
+}
