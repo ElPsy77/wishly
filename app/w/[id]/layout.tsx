@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getPublicWishlist } from "@/lib/supabase/public";
@@ -17,7 +18,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = wishlist?.title || "Список желаний";
   const description = wishlist?.description || "Посмотрите желания и помогите сохранить сюрприз.";
   const pageUrl = new URL(`/w/${encodeURIComponent(id)}`, origin).toString();
-  const imageUrl = new URL(`/w/${encodeURIComponent(id)}/opengraph-image`, origin).toString();
+  const imageUrl = new URL(`/w/${encodeURIComponent(id)}/opengraph-image`, origin);
+  const imageVersion = createHash("sha256")
+    .update(JSON.stringify([title, description, wishlist?.cover_image_url, wishlist?.avatar_url]))
+    .digest("hex")
+    .slice(0, 12);
+  imageUrl.searchParams.set("v", imageVersion);
 
   return {
     metadataBase: origin,
@@ -30,9 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       title,
       description,
       url: pageUrl,
-      images: [{ url: imageUrl, width: 1200, height: 630, alt: `Обложка списка «${title}»` }],
+      images: [{ url: imageUrl.toString(), width: 1200, height: 630, alt: `Обложка списка «${title}»` }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [imageUrl] },
+    twitter: { card: "summary_large_image", title, description, images: [imageUrl.toString()] },
   };
 }
 
