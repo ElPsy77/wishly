@@ -1,15 +1,17 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { DragEvent, FormEvent, KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { safeHttpUrl, shopLinkLabel } from "@/lib/validation";
-import { Copy, LogOut, Plus, Pencil, Trash2, X, ExternalLink, Eye, Gift, Lock, Heart } from "lucide-react";
+import { Copy, LogOut, Plus, Pencil, Trash2, X, ExternalLink, Eye, Gift, Lock, Heart, ImagePlus, UserRound } from "lucide-react";
 
-type Wishlist = { id: string; title: string; description: string };
+type Wishlist = { id: string; title: string; description: string; cover_image_url: string; avatar_url: string };
 type GiftItem = { id: string; wishlist_id: string; title: string; description: string; image_url: string; price: number | null; currency: string; shop_url: string; shop_urls?: string[]; category: string };
 type GiftForm = { title: string; description: string; image_url: string; price: string; shop_urls: string[]; category: string };
+type WishlistDraft = { title: string; description: string; cover_image_url: string; avatar_url: string };
+type ImageSlot = "gift" | "cover" | "avatar";
 const blank: GiftForm = { title: "", description: "", image_url: "", price: "", shop_urls: [""], category: "Other" };
 const categories = [
   { value: "Other", label: "Другое" },
@@ -54,6 +56,92 @@ function getStoredImagePath(imageUrl: string) {
   }
 }
 
+function validateImageFile(file: File, slot: ImageSlot) {
+  const previewSafeTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!IMAGE_EXTENSIONS[file.type] || (slot !== "gift" && !previewSafeTypes.includes(file.type))) {
+    return slot === "gift"
+      ? "Выберите изображение в формате JPEG, PNG, WebP, GIF или AVIF."
+      : "Для обложки и аватара подходят JPEG, PNG или WebP. Эти форматы также показываются в превью ссылки.";
+  }
+  if (file.size > MAX_IMAGE_SIZE) return "Размер изображения не должен превышать 10 МБ.";
+  return "";
+}
+
+async function uploadWishlistImage(supabase: ReturnType<typeof createClient>, userId: string, file: File) {
+  const extension = IMAGE_EXTENSIONS[file.type];
+  const path = `${userId}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, file, {
+    cacheControl: "3600",
+    contentType: file.type,
+    upsert: false,
+  });
+  if (error) throw error;
+  return { path, url: supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl };
+}
+
+function useObjectUrl(file: File | null) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!file) { setUrl(""); return; }
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+  return url;
+}
+
+function ImageDropZone({
+  label,
+  preview,
+  fileName,
+  className = "",
+  onFile,
+  onClear,
+}: {
+  label: string;
+  preview: string;
+  fileName?: string;
+  className?: string;
+  onFile: (file: File) => void;
+  onClear: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragActive, setDragActive] = useState(false);
+  const accept = Object.keys(IMAGE_EXTENSIONS).join(",");
+
+  function takeFile(file?: File) {
+    if (file) onFile(file);
+  }
+  function onDrop(event: DragEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    setDragActive(false);
+    takeFile(event.dataTransfer.files?.[0]);
+  }
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      inputRef.current?.click();
+    }
+  }
+
+  return <div className="imageUploadField">
+    <button
+      type="button"
+      className={`imageDropZone ${className} ${preview ? "hasPreview" : ""} ${dragActive ? "isDragging" : ""}`}
+      onClick={() => inputRef.current?.click()}
+      onKeyDown={onKeyDown}
+      onDragOver={event => { event.preventDefault(); setDragActive(true); }}
+      onDragLeave={() => setDragActive(false)}
+      onDrop={onDrop}
+      aria-label={`${label}: выберите или перетащите изображение`}
+    >
+      {preview ? <img src={preview} alt={`Предпросмотр: ${label}`}/> : <span className="imageDropPrompt"><ImagePlus size={22}/><strong>{label}</strong><small>Перетащите сюда изображение или нажмите, чтобы выбрать</small></span>}
+    </button>
+    <input ref={inputRef} className="imageDropInput" type="file" accept={accept} onChange={event => { takeFile(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} aria-label={label}/>
+    {(fileName || preview) && <div className="imageFileSelection"><span>{fileName || "Текущее фото"}</span><button type="button" onClick={onClear}>Убрать фото</button></div>}
+  </div>;
+}
+
 export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
@@ -64,11 +152,15 @@ export default function DashboardPage() {
   const [editing, setEditing] = useState<GiftItem | null>(null);
   const [form, setForm] = useState<GiftForm>(blank);
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const imageInputRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [wishlistEditModal, setWishlistEditModal] = useState(false);
-  const [wishlistDraft, setWishlistDraft] = useState({ title: "", description: "" });
+  const [wishlistDraft, setWishlistDraft] = useState<WishlistDraft>({ title: "", description: "", cover_image_url: "", avatar_url: "" });
   const [wishlistSaving, setWishlistSaving] = useState(false);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const giftPreviewUrl = useObjectUrl(imageFile);
+  const coverPreviewUrl = useObjectUrl(coverFile);
+  const avatarPreviewUrl = useObjectUrl(avatarFile);
   const router = useRouter();
 
   const loadItems = useCallback(async (wishlistId: string) => {
@@ -86,11 +178,11 @@ export default function DashboardPage() {
         if (userError) throw userError;
         if (!user) { router.replace("/auth"); return; }
         setEmail(user.email ?? "");
-        const { data: existing, error: readError } = await supabase.from("wishlists").select("id,title,description").eq("owner_id", user.id).maybeSingle();
+        const { data: existing, error: readError } = await supabase.from("wishlists").select("id,title,description,cover_image_url,avatar_url").eq("owner_id", user.id).maybeSingle();
         if (readError) throw readError;
         let list = existing as Wishlist | null;
         if (!list) {
-          const { data: created, error: createError } = await supabase.from("wishlists").insert({ owner_id: user.id, title: "Мой список желаний", description: "" }).select("id,title,description").single();
+          const { data: created, error: createError } = await supabase.from("wishlists").insert({ owner_id: user.id, title: "Мой список желаний", description: "" }).select("id,title,description,cover_image_url,avatar_url").single();
           if (createError) throw createError;
           list = created as Wishlist;
         }
@@ -116,7 +208,15 @@ export default function DashboardPage() {
   }
   function clearSelectedImage() {
     setImageFile(null);
-    if (imageInputRef.current) imageInputRef.current.value = "";
+    setForm(current => ({ ...current, image_url: "" }));
+  }
+  function receiveImage(file: File, slot: ImageSlot) {
+    const fileError = validateImageFile(file, slot);
+    if (fileError) { setError(fileError); return; }
+    setError("");
+    if (slot === "gift") setImageFile(file);
+    else if (slot === "cover") setCoverFile(file);
+    else setAvatarFile(file);
   }
   function openNew() { setEditing(null); setForm(blank); setError(""); clearSelectedImage(); setModal(true); }
   function openEdit(item: GiftItem) {
@@ -136,27 +236,11 @@ export default function DashboardPage() {
   function removeShopUrl(index: number) {
     setForm(current => ({ ...current, shop_urls: current.shop_urls.filter((_, itemIndex) => itemIndex !== index) }));
   }
-  function selectImage(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    if (!file) return;
-    if (!IMAGE_EXTENSIONS[file.type]) {
-      setImageFile(null);
-      setError("Выберите изображение в формате JPEG, PNG, WebP, GIF или AVIF.");
-      event.currentTarget.value = "";
-      return;
-    }
-    if (file.size > MAX_IMAGE_SIZE) {
-      setImageFile(null);
-      setError("Размер изображения не должен превышать 10 МБ.");
-      event.currentTarget.value = "";
-      return;
-    }
-    setError("");
-    setImageFile(file);
-  }
   function openWishlistEditor() {
     if (!wishlist) return;
-    setWishlistDraft({ title: wishlist.title, description: wishlist.description || "" });
+    setWishlistDraft({ title: wishlist.title, description: wishlist.description || "", cover_image_url: wishlist.cover_image_url || "", avatar_url: wishlist.avatar_url || "" });
+    setCoverFile(null);
+    setAvatarFile(null);
     setWishlistEditModal(true);
   }
   async function saveWishlist(e: FormEvent<HTMLFormElement>) {
@@ -165,13 +249,45 @@ export default function DashboardPage() {
     const title = wishlistDraft.title.trim();
     if (!title) { setError("Укажите название списка."); return; }
     setWishlistSaving(true); setError("");
+    const supabase = createClient();
+    const uploadedPaths: string[] = [];
+    let wishlistSaved = false;
     try {
-      const supabase = createClient();
-      const { data, error: updateError } = await supabase.from("wishlists").update({ title, description: wishlistDraft.description.trim() }).eq("id", wishlist.id).select("id,title,description").single();
+      let coverUrl = wishlistDraft.cover_image_url;
+      let avatarUrl = wishlistDraft.avatar_url;
+      if (coverFile || avatarFile) {
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        if (!user) throw new Error("Войдите в аккаунт снова, чтобы загрузить изображение.");
+        if (coverFile) {
+          const coverUpload = await uploadWishlistImage(supabase, user.id, coverFile);
+          uploadedPaths.push(coverUpload.path);
+          coverUrl = coverUpload.url;
+        }
+        if (avatarFile) {
+          const avatarUpload = await uploadWishlistImage(supabase, user.id, avatarFile);
+          uploadedPaths.push(avatarUpload.path);
+          avatarUrl = avatarUpload.url;
+        }
+      }
+      const oldImagePaths = [getStoredImagePath(wishlist.cover_image_url), getStoredImagePath(wishlist.avatar_url)].filter((path): path is string => !!path);
+      const { data, error: updateError } = await supabase.from("wishlists").update({ title, description: wishlistDraft.description.trim(), cover_image_url: coverUrl, avatar_url: avatarUrl }).eq("id", wishlist.id).select("id,title,description,cover_image_url,avatar_url").single();
       if (updateError) throw updateError;
       setWishlist(data as Wishlist);
+      wishlistSaved = true;
       setWishlistEditModal(false);
-    } catch (e) { setError(e instanceof Error ? e.message : "Не удалось сохранить список."); }
+      setCoverFile(null);
+      setAvatarFile(null);
+      const nextImagePaths = [getStoredImagePath(coverUrl), getStoredImagePath(avatarUrl)];
+      const stalePaths = oldImagePaths.filter(path => !nextImagePaths.includes(path));
+      if (stalePaths.length) {
+        const { error: removeError } = await supabase.storage.from(IMAGE_BUCKET).remove(stalePaths);
+        if (removeError) setError("Список сохранён, но старые изображения не удалось удалить.");
+      }
+    } catch (e) {
+      if (!wishlistSaved && uploadedPaths.length) await supabase.storage.from(IMAGE_BUCKET).remove(uploadedPaths);
+      setError(e instanceof Error ? e.message : "Не удалось сохранить список.");
+    }
     finally { setWishlistSaving(false); }
   }
   async function saveGift(e: FormEvent<HTMLFormElement>) {
@@ -201,15 +317,9 @@ export default function DashboardPage() {
         if (userError) throw userError;
         if (!user) throw new Error("Войдите в аккаунт снова, чтобы загрузить изображение.");
 
-        const extension = IMAGE_EXTENSIONS[imageFile.type];
-        uploadedPath = `${user.id}/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage.from(IMAGE_BUCKET).upload(uploadedPath, imageFile, {
-          cacheControl: "3600",
-          contentType: imageFile.type,
-          upsert: false,
-        });
-        if (uploadError) throw uploadError;
-        savedImageUrl = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(uploadedPath).data.publicUrl;
+        const upload = await uploadWishlistImage(supabase, user.id, imageFile);
+        uploadedPath = upload.path;
+        savedImageUrl = upload.url;
       }
 
       const payload = { wishlist_id: wishlist.id, title: form.title.trim(), description: form.description.trim(), image_url: savedImageUrl, price: form.price ? Number(form.price) : null, currency: "KZT", shop_url: shopUrls[0] ?? "", shop_urls: shopUrls, category: form.category };
@@ -229,7 +339,6 @@ export default function DashboardPage() {
       }
       await loadItems(wishlist.id);
       setModal(false); setForm(blank); setEditing(null); setImageFile(null);
-      if (imageInputRef.current) imageInputRef.current.value = "";
     } catch (e) {
       if (uploadedPath && !giftSaved) await supabase.storage.from(IMAGE_BUCKET).remove([uploadedPath]);
       setError(e instanceof Error ? e.message : "Не удалось сохранить желание.");
@@ -253,10 +362,10 @@ export default function DashboardPage() {
 
   return (
     <main className="dashboardShell">
-      <nav className="dashboardNav"><Link href="/" className="logo">wishly<span>✳</span></Link><div className="appNavLinks"><Link href="/dashboard" className="appNavActive"><Heart size={15}/> Мой список</Link><Link href={wishlist ? "/w/" + wishlist.id : "/dashboard"} target="_blank"><Eye size={15}/> Просмотр</Link></div><div className="dashboardNavRight"><span className="dashboardWelcome">{email}</span><button className="dashboardSignout" onClick={signOut}><LogOut size={15}/> Выйти</button></div></nav>
+      <nav className="dashboardNav"><Link href="/" className="logo">wishly<span>✳</span></Link><div className="appNavLinks"><Link href="/dashboard" className="appNavActive"><Heart size={15}/> Мой список</Link><Link href={wishlist ? "/w/" + wishlist.id : "/dashboard"} target="_blank"><Eye size={15}/> Просмотр</Link></div><div className="dashboardNavRight"><span className="dashboardAvatar">{safeHttpUrl(wishlist?.avatar_url) ? <img src={safeHttpUrl(wishlist?.avatar_url)!} alt="Ваш аватар"/> : <UserRound size={17}/>}</span><span className="dashboardWelcome">{email}</span><button className="dashboardSignout" onClick={signOut}><LogOut size={15}/> Выйти</button></div></nav>
       <section className="wishlistWorkspace dashboardMain dashboardWide">
         <aside className="wishlistSidebar"><div className="wishlistSidebarCard">
-          <div className="wishlistSidebarVisual"><span>wishly<span>✳</span></span><Heart size={18}/></div>
+          <div className={`wishlistSidebarVisual ${safeHttpUrl(wishlist?.cover_image_url) ? "hasCover" : ""}`}>{safeHttpUrl(wishlist?.cover_image_url) && <img className="wishlistCoverImage" src={safeHttpUrl(wishlist?.cover_image_url)!} alt="Обложка списка"/>}<span>wishly<span>✳</span></span>{safeHttpUrl(wishlist?.avatar_url) ? <img className="wishlistAvatarBadge" src={safeHttpUrl(wishlist?.avatar_url)!} alt="Аватар владельца"/> : <Heart size={18}/>}</div>
           <span className="wishlistLabel">ВАШ СПИСОК</span><h1>{wishlist?.title || "Мой список желаний"}</h1>
           <p>{wishlist?.description || "Соберите здесь то, что хочется сохранить и разделить с близкими."}</p>
           <div className="wishlistSidebarStats"><div><strong>{items.length}</strong><span>желаний</span></div><div><strong><Lock size={14}/></strong><span>бронь скрыта</span></div></div>
@@ -276,14 +385,20 @@ export default function DashboardPage() {
         <div className="dashboardNote"><Lock size={15}/> Друзья могут тайно бронировать подарки. Вы не увидите, что уже выбрали.</div>
         </div>
       </section>
-      {wishlistEditModal && <div className="giftModalBackdrop" onClick={()=>setWishlistEditModal(false)}><section className="giftModal" onClick={e=>e.stopPropagation()}><button className="giftModalClose" onClick={()=>setWishlistEditModal(false)} aria-label="Закрыть"><X size={18}/></button><span className="wishlistLabel">НАСТРОЙКИ СПИСКА</span><h2>Добавьте своё</h2><form className="giftForm" onSubmit={saveWishlist}><label>Название списка *<input required maxLength={100} value={wishlistDraft.title} onChange={e=>setWishlistDraft({...wishlistDraft,title:e.target.value})} placeholder="Например, «Мои желания»"/></label><label>Короткое описание<textarea rows={4} maxLength={1000} value={wishlistDraft.description} onChange={e=>setWishlistDraft({...wishlistDraft,description:e.target.value})} placeholder="Расскажите близким, что вам нравится"/></label><button className="authSubmit" disabled={wishlistSaving}>{wishlistSaving?"Сохраняем…":"Сохранить список"}<Pencil size={15}/></button></form></section></div>}
+      {wishlistEditModal && <div className="giftModalBackdrop" onClick={()=>setWishlistEditModal(false)}><section className="giftModal" onClick={e=>e.stopPropagation()}><button className="giftModalClose" onClick={()=>setWishlistEditModal(false)} aria-label="Закрыть"><X size={18}/></button><span className="wishlistLabel">НАСТРОЙКИ СПИСКА</span><h2>Добавьте своё</h2><form className="giftForm" onSubmit={saveWishlist}>
+        <label>Название списка *<input required maxLength={100} value={wishlistDraft.title} onChange={e=>setWishlistDraft({...wishlistDraft,title:e.target.value})} placeholder="Например, «Мои желания»"/></label>
+        <label>Короткое описание<textarea rows={4} maxLength={1000} value={wishlistDraft.description} onChange={e=>setWishlistDraft({...wishlistDraft,description:e.target.value})} placeholder="Расскажите близким, что вам нравится"/></label>
+        <div className="imageSettingsGrid"><div><span className="shopLinksTitle">Обложка и превью ссылки</span><ImageDropZone label="Обложка списка" preview={coverPreviewUrl || safeHttpUrl(wishlistDraft.cover_image_url) || ""} fileName={coverFile?.name} onFile={file=>receiveImage(file,"cover")} onClear={()=>{setCoverFile(null);setWishlistDraft(current=>({...current,cover_image_url:""}));}}/><small className="giftImageHelp">Показывается в верхней карточке и в превью общего списка.</small></div><div><span className="shopLinksTitle">Аватар</span><ImageDropZone label="Ваш аватар" className="avatarDropZone" preview={avatarPreviewUrl || safeHttpUrl(wishlistDraft.avatar_url) || ""} fileName={avatarFile?.name} onFile={file=>receiveImage(file,"avatar")} onClear={()=>{setAvatarFile(null);setWishlistDraft(current=>({...current,avatar_url:""}));}}/><small className="giftImageHelp">Будет виден вам и всем, кому вы отправите список.</small></div></div>
+        <p className="giftImageHelp">Фото подарка: JPEG, PNG, WebP, GIF или AVIF · до 10 МБ. Обложка и аватар для превью ссылки: JPEG, PNG или WebP.</p>
+        {error && <div className="authMessage" role="status">{error}</div>}
+        <button className="authSubmit" disabled={wishlistSaving}>{wishlistSaving?"Сохраняем…":"Сохранить список"}<Pencil size={15}/></button>
+      </form></section></div>}
       {modal && <div className="giftModalBackdrop" onClick={()=>setModal(false)}><section className="giftModal" onClick={e=>e.stopPropagation()}><button className="giftModalClose" onClick={()=>setModal(false)} aria-label="Закрыть"><X size={18}/></button><span className="wishlistLabel">{editing ? "РЕДАКТИРОВАТЬ ЖЕЛАНИЕ" : "НОВОЕ ЖЕЛАНИЕ"}</span><h2>{editing ? "Обновить желание" : "Что вам хочется?"}</h2>
         <form className="giftForm" onSubmit={saveGift}>
           {error && <div className="authMessage" role="status">{error}</div>}
           <label>Название *<input required maxLength={100} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Что бы вас порадовало?"/></label>
           <label>Подробности<textarea rows={3} maxLength={1000} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Цвет, размер или небольшая подсказка"/></label>
-          <label className="giftFileLabel">Добавить фото<input ref={imageInputRef} type="file" accept={Object.keys(IMAGE_EXTENSIONS).join(",")} onChange={selectImage} aria-describedby="giftImageHelp"/></label>
-          {imageFile && <div className="giftImageSelection"><span>{imageFile.name}</span><button type="button" onClick={clearSelectedImage}>Убрать фото</button></div>}
+          <div className="giftImageUpload"><span className="shopLinksTitle">Фото подарка</span><ImageDropZone label="Фото подарка" preview={giftPreviewUrl || safeHttpUrl(form.image_url) || ""} fileName={imageFile?.name} onFile={file=>receiveImage(file,"gift")} onClear={clearSelectedImage}/></div>
           <p className="giftImageHelp" id="giftImageHelp">JPEG, PNG, WebP, GIF или AVIF · до 10 МБ. Фото заменит ссылку ниже.</p>
           <label>Или ссылка на фото<input type="url" value={form.image_url} onChange={e=>setForm({...form,image_url:e.target.value})} placeholder="https://…"/></label>
           <label>Цена, ₸<input type="number" min="0" step="1" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="Можно не указывать"/></label>

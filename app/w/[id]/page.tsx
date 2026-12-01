@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { safeHttpUrl, shopLinkLabel } from "@/lib/validation";
 import { ArrowLeft, ExternalLink, Gift, Heart, Lock, Check, Pencil } from "lucide-react";
 
-type Wishlist = { id: string; owner_id: string; title: string; description: string };
+type Wishlist = { id: string; owner_id: string; title: string; description: string; cover_image_url: string; avatar_url: string };
 type GiftItem = { id: string; wishlist_id: string; title: string; description: string; image_url: string; price: number | null; currency: string; shop_url: string; shop_urls?: string[]; category: string };
 type Status = { gift_id: string; is_reserved: boolean; is_reserved_by_me: boolean };
 type ReservationStatus = { isReserved: boolean; isReservedByMe: boolean };
@@ -43,7 +43,7 @@ export default function PublicWishlistPage() {
       if (authError) throw authError;
       const user = session?.user ?? null;
       setUserId(user?.id ?? null);
-      const { data: wishlist, error: listError } = await supabase.from("wishlists").select("id,owner_id,title,description").eq("id", id).maybeSingle();
+      const { data: wishlist, error: listError } = await supabase.from("wishlists").select("id,owner_id,title,description,cover_image_url,avatar_url").eq("id", id).maybeSingle();
       if (listError) throw listError;
       if (!wishlist) { setList(null); setItems([]); return; }
       setList(wishlist as Wishlist);
@@ -91,7 +91,7 @@ export default function PublicWishlistPage() {
     {loading ? <div className="publicLoading"><span className="loadingMark"><Gift size={20}/></span>Открываем ваш список…</div> : !list ? <section className="publicEmpty"><span className="emptyGiftIcon"><Gift size={26}/></span><h1>{loadError ? "Не удалось открыть список" : "Список не найден"}</h1><p>{loadError ? message : "Возможно, ссылка устарела или в ней допущена ошибка."}</p>{!loadError && <Link className="primary" href="/">На главную <ArrowLeft size={16}/></Link>}</section> : <>
       <section className="wishlistWorkspace publicWorkspace">
         <aside className="wishlistSidebar"><div className="wishlistSidebarCard">
-          <div className="wishlistSidebarVisual"><span>wishly<span>✳</span></span><Heart size={18}/></div>
+          <div className={`wishlistSidebarVisual ${safeHttpUrl(list.cover_image_url) ? "hasCover" : ""}`}>{safeHttpUrl(list.cover_image_url) && <img className="wishlistCoverImage" src={safeHttpUrl(list.cover_image_url)!} alt="Обложка списка"/>}<span>wishly<span>✳</span></span>{safeHttpUrl(list.avatar_url) ? <img className="wishlistAvatarBadge" src={safeHttpUrl(list.avatar_url)!} alt="Аватар владельца"/> : <Heart size={18}/>}</div>
           <span className="wishlistLabel">СПИСОК ЖЕЛАНИЙ</span><h1>{list.title}</h1>
           <p>{list.description || "То, что хочется сохранить и разделить с близкими."}</p>
           <div className="wishlistSidebarStats"><div><strong>{items.length}</strong><span>желаний</span></div><div><strong><Lock size={14}/></strong><span>бронь тайная</span></div></div>

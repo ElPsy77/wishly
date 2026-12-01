@@ -203,6 +203,30 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 .giftImageSelection { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--sage); color: #5f6f62; font-size: 11px; }
 .giftImageSelection span { min-width: 0; overflow-wrap: anywhere; }
 .giftImageSelection button { flex: none; padding: 5px; border: 0; background: none; color: #a65f4b; font-size: 11px; text-decoration: underline; cursor: pointer; }
+.imageUploadField { display: grid; gap: 8px; min-width: 0; }
+.imageDropZone { position: relative; width: 100%; min-height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; border: 1px dashed #606167; border-radius: 12px; background: #111214; color: #c8c8cd; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.imageDropZone:hover, .imageDropZone:focus-visible, .imageDropZone.isDragging { border-color: #4770ff; background: #1b1e2b; outline: none; }
+.imageDropZone img { width: 100%; height: 100%; min-height: 150px; display: block; object-fit: cover; }
+.imageDropZone.avatarDropZone { width: 128px; min-height: 128px; aspect-ratio: 1; border-radius: 50%; }
+.imageDropZone.avatarDropZone img { min-height: 128px; border-radius: 50%; }
+.imageDropPrompt { display: grid; justify-items: center; gap: 8px; padding: 16px; }
+.imageDropPrompt svg { color: #8b9fff; }
+.imageDropPrompt strong { color: #f4f4f5; font-size: 12px; }
+.imageDropPrompt small { max-width: 260px; color: #a1a1aa; font-size: 10px; line-height: 1.5; }
+.imageDropInput { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+.imageFileSelection { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #aaaab0; font-size: 10px; }
+.imageFileSelection span { min-width: 0; overflow-wrap: anywhere; }
+.imageFileSelection button { flex: none; border: 0; padding: 4px; background: none; color: #ff8a4d; font-size: 10px; text-decoration: underline; cursor: pointer; }
+.imageSettingsGrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(132px, .8fr); align-items: start; gap: 16px; }
+.imageSettingsGrid > div { min-width: 0; display: grid; gap: 8px; }
+.giftImageUpload { display: grid; gap: 8px; }
+.dashboardAvatar { width: 34px; height: 34px; flex: none; display: grid; place-items: center; overflow: hidden; border: 1px solid #393a3e; border-radius: 50%; background: #202125; color: #bbbcc2; }
+.dashboardAvatar img { width: 100%; height: 100%; object-fit: cover; }
+.wishlistSidebarVisual { position: relative; isolation: isolate; }
+.wishlistSidebarVisual.hasCover::after { position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, #09090acc, #09090a18 85%); content: ""; pointer-events: none; }
+.wishlistSidebarVisual .wishlistCoverImage { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wishlistSidebarVisual > span, .wishlistSidebarVisual > svg, .wishlistSidebarVisual > .wishlistAvatarBadge { position: relative; z-index: 2; }
+.wishlistAvatarBadge { width: 34px; height: 34px; flex: none; border: 2px solid #fff; border-radius: 50%; object-fit: cover; }
 
 /* Shared wishlist */
 .publicWishlistShell { max-width: 1240px; min-height: 100svh; padding: 0 clamp(18px, 5vw, 62px); }
@@ -478,6 +502,12 @@ body { background: var(--paper); color: var(--ink); }
 .giftImageHelp { color: #a1a1aa; }
 .giftImageSelection { background: #232427; color: #d0d0d4; }
 .giftImageSelection button { color: #ff8a4d; }
+.imageDropZone { border-color: #3b3c40; background: #101113; }
+.imageDropZone:hover, .imageDropZone:focus-visible, .imageDropZone.isDragging { border-color: #4770ff; background: #151a2a; }
+.imageDropPrompt strong { color: #ededf0; }
+.imageDropPrompt small, .imageFileSelection { color: #a1a1aa; }
+.imageFileSelection button { color: #ff8a4d; }
+.dashboardAvatar { border-color: #393a3e; background: #202125; color: #bbbcc2; }
 .publicWishSection { padding: 0; }
 .publicGiftActions a, .publicGiftActions button { border-color: #35363a; background: #1b1c1f; color: #d8d8dc; }
 .publicGiftActions a:hover { background: #292a2d; }
@@ -503,6 +533,9 @@ body { background: var(--paper); color: var(--ink); }
   .dashboardSignout { min-height: 38px; padding-inline: 10px; font-size: 10px; }
   .wishlistWorkspace { grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 14px auto 55px; }
   .wishlistSidebar { position: static; }
+  .imageSettingsGrid { grid-template-columns: minmax(0, 1fr); }
+  .imageDropZone.avatarDropZone { width: 104px; min-height: 104px; }
+  .imageDropZone.avatarDropZone img { min-height: 104px; }
   .wishlistSidebarCard { display: grid; grid-template-columns: 100px minmax(0, 1fr); column-gap: 14px; align-items: start; }
   .wishlistSidebarVisual { grid-row: span 5; height: 100px; margin: 0; padding: 10px; }
   .wishlistSidebarVisual > span { font-size: 21px; }
