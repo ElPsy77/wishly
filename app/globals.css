@@ -446,6 +446,7 @@ body { background: var(--paper); color: var(--ink); }
 .wishlistSidebarVisual > span { color: #f4f4f5; font: 26px/1 Georgia, serif; letter-spacing: -1.5px; }
 .wishlistSidebarVisual > span > span { color: #ff7834; font: 12px/1 Arial, sans-serif; }
 .wishlistSidebarVisual > svg { color: #ff7834; }
+.wishlistSidebarVisual > .wishlistBrandMark { color: #ff7834; font: 14px/1 Arial, sans-serif; }
 .wishlistSidebarCard h1 { margin: 10px 0 8px; color: #f4f4f5; font: 700 23px/1.15 var(--sans); letter-spacing: -.035em; overflow-wrap: anywhere; }
 .wishlistSidebarCard > p { margin: 0; color: #a1a1aa; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .wishlistSidebarStats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 17px 0; padding: 14px 0; border-top: 1px solid #2c2d30; border-bottom: 1px solid #2c2d30; }
@@ -465,7 +466,7 @@ body { background: var(--paper); color: var(--ink); }
 .wishlistFeed { min-width: 0; }
 .feedHeader { min-height: 112px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 20px; }
 .feedHeader h2 { margin: 7px 0 6px; color: #f4f4f5; font: 700 clamp(24px, 3vw, 32px)/1.1 var(--sans); letter-spacing: -.04em; }
-.feedHeader h2 span { color: #a1a1aa; font: 500 15px var(--sans); }
+.feedHeader h2 span { color: inherit; font: inherit; letter-spacing: inherit; }
 .feedHeader p { margin: 0; color: #a1a1aa; font-size: 12px; line-height: 1.5; }
 .ownerAddButton, .emptyAddButton { border-radius: 999px; background: #2454ff; }
 .ownerAddButton:hover, .emptyAddButton:hover { background: #1742df; }
