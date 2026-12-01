@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = wishlist?.title || "Список желаний";
   const description = wishlist?.description || "Посмотрите желания и помогите сохранить сюрприз.";
   const pageUrl = new URL(`/w/${encodeURIComponent(id)}`, origin).toString();
-  const imageUrl = new URL(`/w/${encodeURIComponent(id)}/opengraph-image`, origin);
+  const imageUrl = new URL(`/api/wishlist-share/${encodeURIComponent(id)}`, origin);
   const imageVersion = createHash("sha256")
     .update(JSON.stringify([title, description, wishlist?.cover_image_url, wishlist?.avatar_url]))
     .digest("hex")

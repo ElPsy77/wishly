@@ -1,9 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getPublicWishlist } from "@/lib/supabase/public";
 
-export const alt = "Превью списка желаний Wishly";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
@@ -29,7 +26,7 @@ async function imageDataUrl(imageUrl: string | undefined) {
   }
 }
 
-export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const wishlist = await getPublicWishlist(id);
   const title = wishlist?.title || "Мой список желаний";
@@ -54,6 +51,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         <div style={{ display: "flex", maxWidth: 900, color: "#e4e4e7", fontSize: 25 }}>{previewDescription}</div>
       </div>
     </div>,
-    { ...size },
+    { width: 1200, height: 630 },
   );
 }
