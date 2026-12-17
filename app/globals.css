@@ -607,3 +607,8 @@ body { background: var(--paper); color: var(--ink); }
   .artNote { top: 14px; }
   .shareBubble { bottom: 14px; }
 }
+
+/* Phones: in-app browsers (Telegram, Instagram) shift sticky headers while their toolbar collapses. */
+@media (max-width: 700px) {
+  .dashboardNav, .publicWishNav { position: relative; top: auto; backdrop-filter: none; background: var(--paper); }
+}
