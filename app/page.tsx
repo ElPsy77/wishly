@@ -83,7 +83,6 @@ export default function Home() {
       <section className="closingCard">
         <div><span className="eyebrow">ВАШИ ЖЕЛАНИЯ — ВАШИ ПРАВИЛА</span><h2>Пусть дарить будет<br /><em>легко и приятно.</em></h2></div>
         <Link className="closingLink" href={ctaHref}>{signedIn ? "К моему списку" : "Начать бесплатно"}<ArrowUpRight size={17} /></Link>
-        <span className="closingFlower" aria-hidden="true">✳︎</span>
       </section>
 
       <footer id="about" className="siteFooter"><Link href="/" className="logo">wishly<span>✳︎</span></Link><p>Список желаний — не обещание, а подсказка ✦</p><a href="#top">Наверх ↑</a></footer>

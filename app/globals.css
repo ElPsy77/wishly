@@ -99,7 +99,6 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
 .closingCard h2 em { color: #f0a88f; }
 .closingLink { position: relative; z-index: 1; display: inline-flex; min-height: 50px; flex: none; align-items: center; justify-content: center; gap: 12px; padding: 0 19px; border-radius: 999px; background: #fffefa; color: var(--forest); font-size: 12px; font-weight: 700; text-decoration: none; }
 .closingLink:hover { background: #fae9e1; }
-.closingFlower { position: absolute; top: -60px; right: 20%; color: #ffffff0c; font-size: 300px; line-height: 1; }
 .siteFooter { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 25px 0 36px; border-top: 1px solid var(--line); }
 .siteFooter p { margin: 0; color: #818a82; font-size: 11px; }
 .siteFooter > a:last-child { white-space: nowrap; }
@@ -299,7 +298,6 @@ main { width: 100%; min-width: 0; margin-inline: auto; }
   .step h3 { margin-top: 17px; }
   .closingCard { align-items: flex-start; flex-direction: column; margin-bottom: 42px; padding: 29px 23px; border-radius: 20px; }
   .closingCard h2 { font-size: clamp(36px, 9vw, 48px); }
-  .closingFlower { top: -24px; right: -25px; font-size: 220px; }
   .siteFooter { align-items: flex-start; flex-wrap: wrap; }
   .siteFooter p { order: 3; width: 100%; line-height: 1.5; }
   .authShell { justify-content: flex-start; padding: 79px 17px 24px; }
