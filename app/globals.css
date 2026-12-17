@@ -575,3 +575,35 @@ body { background: var(--paper); color: var(--ink); }
   .wishlistSidebarActions button { font-size: 9px; }
   .ownerGiftButtons button, .ownerGiftButtons a { font-size: 8px; }
 }
+
+/* Layout fixes: spacing, overlaps and overflow on small screens. */
+.sectionIntro { align-items: flex-start; flex-direction: column; justify-content: flex-start; gap: 0; }
+.wishlistWorkspace.dashboardMain { margin: 24px auto 80px; }
+.dashboardWelcome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wishlistSidebarCard .publicOwnerNotice { width: 100%; justify-content: flex-start; margin: 0; border-radius: 12px; text-align: left; }
+.wishlistSidebarCard .publicOwnerNotice svg { flex: none; }
+.wishlistSidebarCard .sidebarAction { width: 100%; margin-top: 8px; }
+.reservedBadge { top: auto; right: auto; bottom: 11px; left: 11px; }
+.shopLinkRow > input:only-child { grid-column: 1 / -1; }
+.imageDropZone.avatarDropZone .imageDropPrompt { gap: 4px; padding: 10px; }
+.imageDropZone.avatarDropZone .imageDropPrompt small { display: none; }
+.imageDropZone.avatarDropZone .imageDropPrompt strong { font-size: 11px; }
+
+@media (max-width: 700px) {
+  .publicWishNav { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand account" "links links"; row-gap: 10px; padding-block: 11px; }
+  .publicWishNav > .logo { grid-area: brand; }
+  .publicWishNav > .appNavLinks { grid-area: links; justify-self: start; max-width: 100%; }
+  .publicWishNav > .publicSignIn { grid-area: account; justify-self: end; }
+  .wishlistWorkspace.dashboardMain { margin: 14px auto 55px; }
+  .wishlistSidebarVisual { grid-row: 1 / span 3; }
+  .wishlistSidebarCard > .wishlistLabel { grid-column: 2; grid-row: 1; }
+  .wishlistSidebarCard h1 { grid-column: 2; grid-row: 2; }
+  .wishlistSidebarCard > p { grid-column: 2; grid-row: 3; }
+  .wishlistSidebarActions button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ownerGiftGrid, .publicGiftGrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+@media (max-width: 680px) {
+  .artCaption { display: none; }
+  .artNote { top: 14px; }
+  .shareBubble { bottom: 14px; }
+}
