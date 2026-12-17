@@ -37,7 +37,7 @@ export default function Home() {
   return (
     <main id="top" className="homeShell">
       <nav className="nav" aria-label="Главная навигация">
-        <Link href="/" className="logo" aria-label="Wishly — на главную">wishly<span>✳</span></Link>
+        <Link href="/" className="logo" aria-label="Wishly — на главную">wishly<span>✳︎</span></Link>
         <div className="navlinks"><a href="#how">Как это работает</a><a href="#about">О Wishly</a></div>
         <Link className="navCta" href={ctaHref}>{signedIn ? "Мой список" : "Войти"}<Heart size={16} /></Link>
       </nav>
@@ -64,7 +64,7 @@ export default function Home() {
             <div className="previewMiniRow"><div className="previewMini previewMiniOne"><span className="miniBook" /></div><div className="previewMini previewMiniTwo"><span className="miniBag" /></div><div className="previewMore">+ ещё<br />любимые вещи</div></div>
           </div>
           <div className="shareBubble"><span className="shareBubbleIcon"><Link2 size={15} /></span><span>Одна ссылка<br /><strong>для всех близких</strong></span></div>
-          <div className="artCaption">СОБИРАЙТЕ СВОЁ ✳</div>
+          <div className="artCaption">СОБИРАЙТЕ СВОЁ ✳︎</div>
         </div>
       </section>
 
@@ -83,10 +83,10 @@ export default function Home() {
       <section className="closingCard">
         <div><span className="eyebrow">ВАШИ ЖЕЛАНИЯ — ВАШИ ПРАВИЛА</span><h2>Пусть дарить будет<br /><em>легко и приятно.</em></h2></div>
         <Link className="closingLink" href={ctaHref}>{signedIn ? "К моему списку" : "Начать бесплатно"}<ArrowUpRight size={17} /></Link>
-        <span className="closingFlower" aria-hidden="true">✳</span>
+        <span className="closingFlower" aria-hidden="true">✳︎</span>
       </section>
 
-      <footer id="about" className="siteFooter"><Link href="/" className="logo">wishly<span>✳</span></Link><p>Список желаний — не обещание, а подсказка ✦</p><a href="#top">Наверх ↑</a></footer>
+      <footer id="about" className="siteFooter"><Link href="/" className="logo">wishly<span>✳︎</span></Link><p>Список желаний — не обещание, а подсказка ✦</p><a href="#top">Наверх ↑</a></footer>
     </main>
   );
 }

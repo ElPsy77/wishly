@@ -95,7 +95,7 @@ export default function AuthPage() {
     <main className="authShell">
       <Link href="/" className="authBack"><ArrowLeft size={16}/> На главную</Link>
       <section className="authCard">
-        <Link href="/" className="authBrand">wishly<span>✳</span></Link>
+        <Link href="/" className="authBrand">wishly<span>✳︎</span></Link>
         <div className="authHeart"><Heart size={20}/></div>
         <p className="authEyebrow">{mode === "signup" ? "МЕСТО ДЛЯ ВАШИХ ЖЕЛАНИЙ" : "СНОВА РАДЫ ВАС ВИДЕТЬ"}</p>
         <h1>{mode === "signup" ? "Создайте свой список." : "С возвращением."}</h1>

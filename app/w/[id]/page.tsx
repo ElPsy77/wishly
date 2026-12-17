@@ -87,11 +87,11 @@ export default function PublicWishlistPage() {
   }
 
   return <main className="publicWishlistShell">
-    <nav className="publicWishNav"><Link href="/" className="logo">wishly<span>✳</span></Link><div className="appNavLinks"><Link href="/" className="appNavActive"><Gift size={15}/> Желания</Link><Link href="/auth"><Heart size={15}/> Создать список</Link></div><Link href={userId ? "/dashboard" : "/auth"} className="publicSignIn">{userId ? "Мой список" : "Войти"} <Heart size={15}/></Link></nav>
+    <nav className="publicWishNav"><Link href="/" className="logo">wishly<span>✳︎</span></Link><div className="appNavLinks"><Link href="/" className="appNavActive"><Gift size={15}/> Желания</Link><Link href="/auth"><Heart size={15}/> Создать список</Link></div><Link href={userId ? "/dashboard" : "/auth"} className="publicSignIn">{userId ? "Мой список" : "Войти"} <Heart size={15}/></Link></nav>
     {loading ? <div className="publicLoading"><span className="loadingMark"><Gift size={20}/></span>Открываем ваш список…</div> : !list ? <section className="publicEmpty"><span className="emptyGiftIcon"><Gift size={26}/></span><h1>{loadError ? "Не удалось открыть список" : "Список не найден"}</h1><p>{loadError ? message : "Возможно, ссылка устарела или в ней допущена ошибка."}</p>{!loadError && <Link className="primary" href="/">На главную <ArrowLeft size={16}/></Link>}</section> : <>
       <section className="wishlistWorkspace publicWorkspace">
         <aside className="wishlistSidebar"><div className="wishlistSidebarCard">
-          <div className={`wishlistSidebarVisual ${safeHttpUrl(list.cover_image_url) ? "hasCover" : ""}`}>{safeHttpUrl(list.cover_image_url) && <img className="wishlistCoverImage" src={safeHttpUrl(list.cover_image_url)!} alt="Обложка списка"/>}<span>wishly<span>✳</span></span>{safeHttpUrl(list.avatar_url) ? <img className="wishlistAvatarBadge" src={safeHttpUrl(list.avatar_url)!} alt="Аватар владельца"/> : <span className="wishlistBrandMark" aria-hidden="true">✳</span>}</div>
+          <div className={`wishlistSidebarVisual ${safeHttpUrl(list.cover_image_url) ? "hasCover" : ""}`}>{safeHttpUrl(list.cover_image_url) && <img className="wishlistCoverImage" src={safeHttpUrl(list.cover_image_url)!} alt="Обложка списка"/>}<span>wishly<span>✳︎</span></span>{safeHttpUrl(list.avatar_url) ? <img className="wishlistAvatarBadge" src={safeHttpUrl(list.avatar_url)!} alt="Аватар владельца"/> : <span className="wishlistBrandMark" aria-hidden="true">✳︎</span>}</div>
           <span className="wishlistLabel">СПИСОК ЖЕЛАНИЙ</span><h1>{list.title}</h1>
           <p>{list.description || "То, что хочется сохранить и разделить с близкими."}</p>
           <div className="wishlistSidebarStats"><div><strong>{items.length}</strong><span>желаний</span></div><div><strong><Lock size={14}/></strong><span>бронь тайная</span></div></div>
@@ -112,6 +112,6 @@ export default function PublicWishlistPage() {
         </div>
       </section>
     </>}
-    <footer className="publicWishFooter"><Link href="/" className="logo">wishly<span>✳</span></Link><p>Список желаний — не обещание ✦</p></footer>
+    <footer className="publicWishFooter"><Link href="/" className="logo">wishly<span>✳︎</span></Link><p>Список желаний — не обещание ✦</p></footer>
   </main>;
 }
